@@ -2,7 +2,7 @@
 // MOVIMIENTO E IA
 // ==================================================
 
-velocidad = 2;
+velocidad = 3;
 
 distancia_deteccion = 200;
 distancia_ataque = 35;

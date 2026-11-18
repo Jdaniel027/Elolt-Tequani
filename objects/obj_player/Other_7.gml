@@ -12,8 +12,25 @@ if (
     image_index = image_number - 1;
     image_speed = 0;
 
-    // Temporal hasta implementar checkpoints
+    // Restablecer estado del jugador
+    dead = false;
+    hp = max_hp;
+    taking_damage = false;
+
+    invincibility_timer = invincibility_duration;
+    damage_freeze_timer = 0;
+    vertical_speed = 0;
+
+    attacking = false;
+    casting_fireball = false;
+    throwing_grenade = false;
+    dash_active = false;
+
+    state = PlayerState.IDLE;
+
+    // Reiniciar habitación
     room_restart();
+    exit;
 }
 
 

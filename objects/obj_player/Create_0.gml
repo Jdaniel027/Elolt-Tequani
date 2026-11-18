@@ -5,9 +5,9 @@
 move = 0;
 on_ground = false;
 
-move_speed = 3;
+move_speed = 5;
 vertical_speed = 0;
-jump_speed = -8;
+jump_speed = -11;
 gravity_force = 0.45;
 max_fall_speed = 10;
 
@@ -49,7 +49,7 @@ attacking = false;
 
 // -1 = izquierda, 0 = arriba, 1 = derecha
 attack_direction = 0;
-attack_damage = 1;
+attack_damage = 3;
 attack_sequence = 0;
 
 attack_hitbox_active = false;
@@ -128,3 +128,7 @@ dash_trail_interval = 2;
 
 // Monedas recogidas
 coins = 0;
+
+persistent = true;
+
+debug_counter = 0;
