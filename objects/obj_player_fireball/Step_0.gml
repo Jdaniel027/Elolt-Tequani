@@ -1,3 +1,4 @@
+
 // ==================================================
 // CALCULAR SIGUIENTE POSICIÓN
 // ==================================================
@@ -55,9 +56,51 @@ var enemy = collision_circle(
 
 if (enemy != noone) {
 
-    enemy.hp -= damage;
-    enemy.hit_flash_timer = 6;
-  enemy.knockback_speed = move_direction * 2;
+    if (enemy.object_index == obj_boss_1) {
+
+        if (enemy.hp > 0) {
+            enemy.recibir_dano(damage);
+        }
+
+    }
+    else {
+
+        enemy.hp -= damage;
+        enemy.hit_flash_timer = 6;
+        enemy.knockback_speed = move_direction * 2;
+    }
+
+    instance_create_depth(
+        x,
+        y,
+        depth - 1,
+        obj_melee_impact
+    );
+
+    instance_destroy();
+    exit;
+}
+
+
+// ==================================================
+// COLISIÓN DIRECTA CON EL JEFE
+// Por si no pertenece a par_enemy
+// ==================================================
+
+var boss = collision_circle(
+    x,
+    y,
+    hit_radius,
+    obj_boss_1,
+    false,
+    true
+);
+
+if (boss != noone) {
+
+    if (boss.hp > 0) {
+        boss.recibir_dano(damage);
+    }
 
     instance_create_depth(
         x,

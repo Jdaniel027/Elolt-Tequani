@@ -1,22 +1,51 @@
+
 // ==================================================
 // COLISIONES: OBJ_SOLID + TILEMAP "Hitbox"
+// + LIMITES DE RM_JEFE_1
 // ==================================================
 
 function player_meets_wall(_x, _y) {
 
-    // Mantener las colisiones con los bloques originales.
+    // Colisiones originales.
     if (place_meeting(_x, _y, obj_solid)) {
         return true;
     }
 
-    // Buscar la capa de colisiones en la room actual.
+    // Tilemap de colisiones.
     if (layer_exists("Hitbox")) {
-
         var _tilemap = layer_tilemap_get_id("Hitbox");
 
-        // Comprobar únicamente si existe un tilemap válido.
         if (_tilemap != -1) {
-            return place_meeting(_x, _y, _tilemap);
+            if (place_meeting(_x, _y, _tilemap)) {
+                return true;
+            }
+        }
+    }
+
+    // Límites especiales de la arena del primer jefe.
+    if (room == rm_jefe_1) {
+
+        // Calcular los bordes que tendría el jugador
+        // en la posición que se está comprobando.
+        var _left = _x + (bbox_left - x);
+        var _right = _x + (bbox_right - x);
+
+        // Pared izquierda: siempre bloqueada.
+        if (_left < 0) {
+            return true;
+        }
+
+        // Comprobar si el jefe sigue vivo.
+        var _boss = instance_find(obj_boss_1, 0);
+
+        var _boss_alive = (
+            _boss == noone
+            || (!_boss.is_dead && _boss.hp > 0)
+        );
+
+        // Pared derecha: bloqueada mientras el jefe viva.
+        if (_boss_alive && _right >= room_width - 10) {
+            return true;
         }
     }
 
@@ -30,7 +59,6 @@ function player_meets_wall(_x, _y) {
 
 function player_check_ground() {
 
-    // Si está dentro de un sólido, buscar espacio hacia arriba.
     if (player_meets_wall(x, y)) {
 
         var _max_up = 256;
@@ -40,7 +68,6 @@ function player_check_ground() {
 
             if (!player_meets_wall(x, y - _offset)) {
 
-                // Mover únicamente cuando encontramos un sitio libre.
                 y -= _offset;
 
                 vertical_speed = 0;
@@ -53,7 +80,6 @@ function player_check_ground() {
             }
         }
 
-        // Avisar si no se encontró una salida.
         if (!_found_space) {
             show_debug_message(
                 "Jugador atrapado: no hay espacio libre "
@@ -62,7 +88,6 @@ function player_check_ground() {
         }
     }
 
-    // Comprobar el suelo después de corregir la posición.
     on_ground = player_meets_wall(x, y + 1);
 
     if (on_ground) {
@@ -77,7 +102,6 @@ function player_check_ground() {
 
 function player_update_movement() {
 
-    // Bloquear desplazamiento durante acciones.
     if (
         attacking
         || casting_fireball
@@ -101,9 +125,7 @@ function player_update_movement() {
         horizontal_speed = move * move_speed;
     }
 
-    // ==================================================
     // COLISIÓN HORIZONTAL
-    // ==================================================
 
     if (
         horizontal_speed != 0
@@ -128,11 +150,10 @@ function player_update_movement() {
 
     x += horizontal_speed;
 
-    // ==================================================
     // ACTUALIZAR DASH Y ESTELA
-    // ==================================================
 
     if (dash_active) {
+
         dash_timer -= 1;
         vertical_speed = 0;
         dash_trail_timer -= 1;
@@ -160,9 +181,7 @@ function player_update_movement() {
         }
     }
 
-    // ==================================================
     // SALTO
-    // ==================================================
 
     if (
         !attacking
@@ -177,9 +196,7 @@ function player_update_movement() {
         vertical_speed = jump_speed;
     }
 
-    // ==================================================
     // GRAVEDAD
-    // ==================================================
 
     if (!dash_active) {
 
@@ -199,9 +216,7 @@ function player_update_movement() {
         vertical_speed = 0;
     }
 
-    // ==================================================
     // COLISIÓN VERTICAL
-    // ==================================================
 
     if (
         vertical_speed != 0
@@ -221,6 +236,5 @@ function player_update_movement() {
 
     y += vertical_speed;
 
-    // Actualizar suelo después de moverse.
     on_ground = player_meets_wall(x, y + 1);
 }

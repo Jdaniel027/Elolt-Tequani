@@ -45,7 +45,6 @@ if (bbox_left < 0) {
 // ======================================
 
 if (bbox_right >= room_width - 10) {
-
     if (room == rm_maizal) {
         room_goto(rm_jefe_1);
     }
@@ -58,6 +57,5 @@ if (bbox_right >= room_width - 10) {
     else if (room == rm_jefe_3) {
         room_goto(rm_jefe_4);
     }
-
     exit;
 }
