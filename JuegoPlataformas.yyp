@@ -75,6 +75,7 @@
     {"id":{"name":"Avispa","path":"objects/Avispa/Avispa.yy",},},
     {"id":{"name":"Camara","path":"objects/Camara/Camara.yy",},},
     {"id":{"name":"obj_boss_1","path":"objects/obj_boss_1/obj_boss_1.yy",},},
+    {"id":{"name":"obj_boss_attack_hitbox","path":"objects/obj_boss_attack_hitbox/obj_boss_attack_hitbox.yy",},},
     {"id":{"name":"obj_boss_hitbox","path":"objects/obj_boss_hitbox/obj_boss_hitbox.yy",},},
     {"id":{"name":"obj_coin","path":"objects/obj_coin/obj_coin.yy",},},
     {"id":{"name":"obj_corn_grenade","path":"objects/obj_corn_grenade/obj_corn_grenade.yy",},},
