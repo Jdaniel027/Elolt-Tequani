@@ -14,56 +14,34 @@ if (!exploded) {
 
         vertical_speed += gravity_force;
 
+        // ==================================================
         // MOVIMIENTO HORIZONTAL
+        // ==================================================
 
         var next_x = x + horizontal_speed;
 
-        var horizontal_wall = collision_rectangle(
-            next_x - 4,
-            y - 4,
-            next_x + 4,
-            y + 4,
-            obj_solid,
-            false,
-            true
-        );
-
-        if (horizontal_wall == noone) {
+        if (!projectile_meets_wall(next_x, y, 4)) {
             x = next_x;
         }
         else {
             horizontal_speed *= -0.5;
         }
 
+
+        // ==================================================
         // MOVIMIENTO VERTICAL
+        // ==================================================
 
         var next_y = y + vertical_speed;
 
-        var vertical_wall = collision_rectangle(
-            x - 4,
-            next_y - 4,
-            x + 4,
-            next_y + 4,
-            obj_solid,
-            false,
-            true
-        );
-
-        if (vertical_wall == noone) {
+        if (!projectile_meets_wall(x, next_y, 4)) {
             y = next_y;
         }
         else if (vertical_speed > 0) {
 
+            // Buscar la superficie del suelo.
             while (
-                collision_rectangle(
-                    x - 4,
-                    y - 3,
-                    x + 4,
-                    y + 5,
-                    obj_solid,
-                    false,
-                    true
-                ) == noone
+                !projectile_meets_wall(x, y + 1, 4)
             ) {
                 y += 1;
             }
@@ -88,7 +66,10 @@ if (!exploded) {
         }
     }
 
+
+    // ==================================================
     // DETECTAR IMPACTO CON ENEMIGO
+    // ==================================================
 
     var impact_enemy = collision_line(
         previous_x,
@@ -112,14 +93,20 @@ if (!exploded) {
         );
     }
 
+
+    // ==================================================
     // CUENTA REGRESIVA
+    // ==================================================
 
     fuse_timer -= 1;
 
     var explode_by_impact = impact_enemy != noone;
     var explode_by_time = fuse_timer <= 0;
 
+
+    // ==================================================
     // INICIAR EXPLOSIÓN
+    // ==================================================
 
     if (explode_by_impact || explode_by_time) {
 
@@ -130,7 +117,10 @@ if (!exploded) {
         vertical_speed = 0;
         landed = true;
 
+
+        // ==================================================
         // BUSCAR ENEMIGOS EN EL RADIO
+        // ==================================================
 
         var enemy_list = ds_list_create();
 
@@ -180,8 +170,11 @@ if (!exploded) {
 
         ds_list_destroy(enemy_list);
 
-        // Comprobar al jefe directamente por si no pertenece
-        // a par_enemy.
+
+        // ==================================================
+        // COMPROBAR AL JEFE DIRECTAMENTE
+        // ==================================================
+
         if (!boss_damaged) {
 
             var boss = collision_circle(

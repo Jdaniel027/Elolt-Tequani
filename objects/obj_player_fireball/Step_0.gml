@@ -7,20 +7,10 @@ var next_x = x + move_speed * move_direction;
 
 
 // ==================================================
-// COLISIÓN CON PAREDES
+// COLISIÓN CON PAREDES Y TILEMAP
 // ==================================================
 
-var wall = collision_rectangle(
-    next_x - hit_radius,
-    y - hit_radius,
-    next_x + hit_radius,
-    y + hit_radius,
-    obj_solid,
-    false,
-    true
-);
-
-if (wall != noone) {
+if (projectile_meets_wall(next_x, y, hit_radius)) {
 
     instance_create_depth(
         x,
@@ -84,7 +74,6 @@ if (enemy != noone) {
 
 // ==================================================
 // COLISIÓN DIRECTA CON EL JEFE
-// Por si no pertenece a par_enemy
 // ==================================================
 
 var boss = collision_circle(

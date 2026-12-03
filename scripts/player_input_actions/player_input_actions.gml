@@ -1,7 +1,7 @@
 function player_read_input() {
 
-    move = keyboard_check(vk_right)
-         - keyboard_check(vk_left);
+    move = keyboard_check(ord("D"))
+         - keyboard_check(ord("A"));
 
     if (
         !attacking
@@ -32,17 +32,17 @@ function player_start_actions() {
         && !casting_fireball
         && !throwing_grenade
         && !player_locked
-        && keyboard_check_pressed(ord("X"))
+        && keyboard_check_pressed(ord("J"))
     ) {
         attacking = true;
         attack_sequence += 1;
 
-        if (keyboard_check(vk_up)) {
-            attack_direction = 0;
-        }
-        else {
-            attack_direction = facing;
-        }
+        if (keyboard_check(ord("W"))) {
+			attack_direction = 0;
+		}
+		else {
+		attack_direction = facing;
+		}
     }
 
     // Bola de fuego: Z
@@ -54,7 +54,7 @@ function player_start_actions() {
         && !throwing_grenade
         && !player_locked
         && fireball_cooldown <= 0
-        && keyboard_check_pressed(ord("Z"))
+        && keyboard_check_pressed(ord("K"))
     ) {
         casting_fireball = true;
         fireball_spawned = false;
@@ -70,7 +70,7 @@ function player_start_actions() {
         && !dash_active
         && !player_locked
         && grenade_cooldown <= 0
-        && keyboard_check_pressed(ord("V"))
+        && keyboard_check_pressed(ord("L"))
     ) {
         throwing_grenade = true;
         grenade_spawned = false;
@@ -87,7 +87,7 @@ function player_start_actions() {
         && !player_locked
         && dash_cooldown <= 0
         && (on_ground || air_dash_available)
-        && keyboard_check_pressed(ord("C"))
+        && keyboard_check_pressed(vk_shift)
     ) {
         dash_active = true;
         dash_direction = facing;

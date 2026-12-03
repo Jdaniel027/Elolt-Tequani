@@ -1,3 +1,4 @@
+
 function player_spawn_projectiles() {
 
     // Bola de fuego en el frame 4
@@ -34,4 +35,46 @@ function player_spawn_projectiles() {
         grenade.vertical_speed = -5;
         grenade_spawned = true;
     }
+}
+
+
+// ==================================================
+// COLISIONES DE PROYECTILES CON EL MAPA
+// ==================================================
+
+function projectile_meets_wall(_x, _y, _radius) {
+
+    // Objetos sólidos
+    if (collision_circle(
+        _x,
+        _y,
+        _radius,
+        obj_solid,
+        false,
+        true
+    ) != noone) {
+        return true;
+    }
+
+    // Tilemap de colisiones
+    if (layer_exists("Hitbox")) {
+
+        var _tilemap = layer_tilemap_get_id("Hitbox");
+
+        if (_tilemap != -1) {
+
+            if (collision_circle(
+                _x,
+                _y,
+                _radius,
+                _tilemap,
+                false,
+                true
+            ) != noone) {
+                return true;
+            }
+        }
+    }
+
+    return false;
 }

@@ -27,7 +27,7 @@ function player_update_shield() {
     else {
 
         shield_active =
-            keyboard_check(vk_shift)
+            keyboard_check(ord("E"))
             && !attacking
             && !casting_fireball
             && !throwing_grenade
