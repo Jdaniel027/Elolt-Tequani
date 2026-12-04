@@ -1,136 +1,79 @@
 
-// ==================================================
-// COLISIONES: OBJ_SOLID + TILEMAP "Hitbox"
-// + LIMITES DE RM_JEFE_1
-// ==================================================
-
-function player_meets_wall(_x, _y) {
-
-    // Colisiones originales.
-    if (place_meeting(_x, _y, obj_solid)) {
-        return true;
-    }
-
-    // Tilemap de colisiones.
-    if (layer_exists("Hitbox")) {
-        var _tilemap = layer_tilemap_get_id("Hitbox");
-
-        if (_tilemap != -1) {
-            if (place_meeting(_x, _y, _tilemap)) {
-                return true;
-            }
-        }
-    }
-
-    // Límites especiales de la arena del primer jefe.
-    if (room == rm_jefe_1) {
-
-        // Calcular los bordes que tendría el jugador
-        // en la posición que se está comprobando.
-        var _left = _x + (bbox_left - x);
-        var _right = _x + (bbox_right - x);
-
-        // Pared izquierda: siempre bloqueada.
-        if (_left < 0) {
-            return true;
-        }
-
-        // Comprobar si el jefe sigue vivo.
-        var _boss = instance_find(obj_boss_1, 0);
-
-        var _boss_alive = (
-            _boss == noone
-            || (!_boss.is_dead && _boss.hp > 0)
-        );
-
-        // Pared derecha: bloqueada mientras el jefe viva.
-        if (_boss_alive && _right >= room_width - 10) {
-            return true;
-        }
-    }
-
-    return false;
-}
-
-
-// ==================================================
-// COMPROBAR SUELO
-// ==================================================
-
-function player_check_ground() {
-
-    if (player_meets_wall(x, y)) {
-
-        var _max_up = 256;
-        var _found_space = false;
-
-        for (var _offset = 1; _offset <= _max_up; _offset++) {
-
-            if (!player_meets_wall(x, y - _offset)) {
-
-                y -= _offset;
-
-                vertical_speed = 0;
-
-                dash_active = false;
-                dash_timer = 0;
-
-                _found_space = true;
-                break;
-            }
-        }
-
-        if (!_found_space) {
-            show_debug_message(
-                "Jugador atrapado: no hay espacio libre "
-                + "en los 256 pixeles superiores."
-            );
-        }
-    }
-
-    on_ground = player_meets_wall(x, y + 1);
-
-    if (on_ground) {
-        air_dash_available = true;
-    }
-}
-
-
-// ==================================================
-// MOVIMIENTO, SALTO, DASH Y COLISIONES
-// ==================================================
-
 function player_update_movement() {
+
+    // ==================================================
+    // BLOQUEO TOTAL
+    // ==================================================
+
+    // Solamente el mensaje de habilidad y la muerte
+    // detienen completamente el movimiento vertical.
+    if (ability_message_open || dead) {
+
+        move = 0;
+        vertical_speed = 0;
+
+        return;
+    }
+
+
+    // ==================================================
+    // BLOQUEOS DE MOVIMIENTO HORIZONTAL
+    // ==================================================
+
+    if (
+        taking_damage
+        || shield_locked
+        || shield_active
+    ) {
+        move = 0;
+    }
 
     if (
         attacking
         || casting_fireball
         || throwing_grenade
-        || shield_active
-        || player_locked
     ) {
         move = 0;
     }
 
+    // Agacharse.
     if (keyboard_check(vk_down) && on_ground) {
         move = 0;
     }
 
-    var horizontal_speed;
 
-    if (dash_active) {
-        horizontal_speed = dash_direction * dash_speed;
-    }
-    else {
-        horizontal_speed = move * move_speed;
+    // ==================================================
+    // VELOCIDAD HORIZONTAL
+    // ==================================================
+
+    var horizontal_speed = 0;
+
+    // No permitir desplazamiento horizontal durante daño,
+    // escudo o sus animaciones.
+    if (
+        !taking_damage
+        && !shield_locked
+        && !shield_active
+    ) {
+
+        if (dash_active) {
+            horizontal_speed = dash_direction * dash_speed;
+        }
+        else {
+            horizontal_speed = move * move_speed;
+        }
     }
 
-    // COLISIÓN HORIZONTAL
+
+    // ==================================================
+    // COLISIONES HORIZONTALES
+    // ==================================================
 
     if (
         horizontal_speed != 0
         && player_meets_wall(x + horizontal_speed, y)
     ) {
+
         while (
             !player_meets_wall(
                 x + sign(horizontal_speed),
@@ -150,12 +93,17 @@ function player_update_movement() {
 
     x += horizontal_speed;
 
-    // ACTUALIZAR DASH Y ESTELA
 
-    if (dash_active) {
+    // ==================================================
+    // ACTUALIZAR DASH Y ESTELA
+    // ==================================================
+
+    if (dash_active && !taking_damage) {
 
         dash_timer -= 1;
+
         vertical_speed = 0;
+
         dash_trail_timer -= 1;
 
         if (dash_trail_timer <= 0) {
@@ -181,14 +129,18 @@ function player_update_movement() {
         }
     }
 
+
+    // ==================================================
     // SALTO
+    // ==================================================
 
     if (
-        !attacking
+        !taking_damage
+        && !shield_locked
+        && !shield_active
+        && !attacking
         && !casting_fireball
         && !throwing_grenade
-        && !shield_active
-        && !player_locked
         && !dash_active
         && on_ground
         && keyboard_check_pressed(vk_space)
@@ -196,11 +148,15 @@ function player_update_movement() {
         vertical_speed = jump_speed;
     }
 
+
+    // ==================================================
     // GRAVEDAD
+    // ==================================================
 
     if (!dash_active) {
 
         if (!on_ground) {
+
             vertical_speed += gravity_force;
 
             vertical_speed = min(
@@ -209,19 +165,25 @@ function player_update_movement() {
             );
         }
         else if (vertical_speed > 0) {
+
             vertical_speed = 0;
         }
     }
     else {
+
         vertical_speed = 0;
     }
 
-    // COLISIÓN VERTICAL
+
+    // ==================================================
+    // COLISIONES VERTICALES
+    // ==================================================
 
     if (
         vertical_speed != 0
         && player_meets_wall(x, y + vertical_speed)
     ) {
+
         while (
             !player_meets_wall(
                 x,
@@ -236,5 +198,14 @@ function player_update_movement() {
 
     y += vertical_speed;
 
+
+    // ==================================================
+    // ACTUALIZAR SUELO
+    // ==================================================
+
     on_ground = player_meets_wall(x, y + 1);
+
+    if (on_ground) {
+        air_dash_available = true;
+    }
 }

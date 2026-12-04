@@ -1,6 +1,6 @@
-// ==================================================
+// ==========================================
 // MUERTE
-// ==================================================
+// ==========================================
 
 if (
     dead
@@ -9,16 +9,17 @@ if (
         || sprite_index == spr_player_death_left
     )
 ) {
+
     image_index = image_number - 1;
     image_speed = 0;
 
-    // Restablecer estado del jugador
     dead = false;
     hp = max_hp;
     taking_damage = false;
 
     invincibility_timer = invincibility_duration;
     damage_freeze_timer = 0;
+
     vertical_speed = 0;
 
     attacking = false;
@@ -28,15 +29,14 @@ if (
 
     state = PlayerState.IDLE;
 
-    // Reiniciar habitación
     room_restart();
     exit;
 }
 
 
-// ==================================================
+// ==========================================
 // RECIBIR DAÑO
-// ==================================================
+// ==========================================
 
 else if (
     taking_damage
@@ -45,23 +45,24 @@ else if (
         || sprite_index == spr_player_hurt_left
     )
 ) {
+
     taking_damage = false;
     image_speed = 1;
 }
 
 
-// ==================================================
-// ESCUDO: TERMINAR ACTIVACIÓN
-// ==================================================
+// ==========================================
+// ACTIVACIÓN DEL ESCUDO
+// ==========================================
 
 else if (
     shield_anim_state == 1
     && sprite_index == spr_player_shield_activate
 ) {
+
     if (shield_active) {
         shield_anim_state = 2;
-    }
-    else {
+    } else {
         shield_anim_state = 4;
     }
 
@@ -69,63 +70,90 @@ else if (
 }
 
 
-// ==================================================
-// ESCUDO: TERMINAR DESACTIVACIÓN
-// ==================================================
+// ==========================================
+// LIBERAR ESCUDO
+// ==========================================
 
 else if (
     shield_anim_state == 4
     && sprite_index == spr_player_shield_activate
 ) {
+
     shield_anim_state = 0;
+
     image_index = 0;
     image_speed = 1;
 }
 
 
-// ==================================================
-// ESCUDO: TERMINAR RUPTURA
-// ==================================================
+// ==========================================
+// ESCUDO ROTO
+// ==========================================
 
 else if (
     shield_anim_state == 3
     && sprite_index == spr_player_shield_break
 ) {
-    // Sigue roto, pero se liberan los controles
+
     shield_anim_state = 0;
     image_speed = 1;
 }
 
 
-// ==================================================
+// ==========================================
 // ATAQUE CUERPO A CUERPO
-// ==================================================
+// ==========================================
 
-else if (attacking) {
+else if (
+    attacking
+    && (
+        sprite_index == spr_player_attack_melee_left
+        || sprite_index == spr_player_attack_melee_right
+        || sprite_index == spr_player_attack_melee_up
+    )
+) {
+
     attacking = false;
     attack_direction = 0;
     attack_hitbox_active = false;
+
     image_speed = 1;
 }
 
 
-// ==================================================
+// ==========================================
 // BOLA DE FUEGO
-// ==================================================
+// ==========================================
 
-else if (casting_fireball) {
+else if (
+    casting_fireball
+    && (
+        sprite_index == spr_player_cast_fireball_left
+        || sprite_index == spr_player_cast_fireball_right
+    )
+) {
+
     casting_fireball = false;
     fireball_spawned = false;
+
     image_speed = 1;
 }
 
 
-// ==================================================
+// ==========================================
 // GRANADA
-// ==================================================
+// ==========================================
 
-else if (throwing_grenade) {
+else if (
+    throwing_grenade
+    && (
+        sprite_index == spr_player_throw_grenade_left
+        || sprite_index == spr_player_throw_grenade_right
+    )
+) {
+
     throwing_grenade = false;
     grenade_spawned = false;
+
     image_speed = 1;
 }

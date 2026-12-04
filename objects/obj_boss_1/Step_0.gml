@@ -195,6 +195,21 @@ else if (boss_state == BOSS_DEATH) {
         image_speed = 0;
 
         is_dead = true;
+
+        // SOLTAR RECOMPENSA UNA SOLA VEZ
+        if (!reward_dropped) {
+
+            var reward = instance_create_depth(
+                x,
+                y,
+                depth - 1,
+                obj_boss_reward
+            );
+
+            reward.reward_type = reward_type;
+
+            reward_dropped = true;
+        }
     }
 }
 

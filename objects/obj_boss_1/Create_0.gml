@@ -40,8 +40,8 @@ sprite_idle = spr_boss1_idle;
 sprite_attacks = [
     spr_boss1_ataquehorizontal,
     spr_boss1_ataquerandom,
-	spr_boss1_ataqueb,
-	spr_boss1_ataqueb2
+    spr_boss1_ataqueb,
+    spr_boss1_ataqueb2
 ];
 
 sprite_hurt = spr_boss1_dano;
@@ -98,6 +98,14 @@ current_attack = -1;
 last_attack = -1;
 
 pending_death = false;
+
+
+// ==================================================
+// RECOMPENSA AL MORIR
+// ==================================================
+
+reward_dropped = false;
+reward_type = 1; // 1 = Dash
 
 
 // ==================================================
