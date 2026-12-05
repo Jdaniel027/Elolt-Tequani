@@ -85,6 +85,7 @@
     {"id":{"name":"obj_corn_kernel_particle","path":"objects/obj_corn_kernel_particle/obj_corn_kernel_particle.yy",},},
     {"id":{"name":"obj_dash_fire_trail","path":"objects/obj_dash_fire_trail/obj_dash_fire_trail.yy",},},
     {"id":{"name":"obj_dash_trail","path":"objects/obj_dash_trail/obj_dash_trail.yy",},},
+    {"id":{"name":"obj_game_controller","path":"objects/obj_game_controller/obj_game_controller.yy",},},
     {"id":{"name":"obj_hitbox","path":"objects/obj_hitbox/obj_hitbox.yy",},},
     {"id":{"name":"obj_melee_impact","path":"objects/obj_melee_impact/obj_melee_impact.yy",},},
     {"id":{"name":"obj_player_fireball","path":"objects/obj_player_fireball/obj_player_fireball.yy",},},
@@ -98,6 +99,7 @@
     {"id":{"name":"rm_jefe_3","path":"rooms/rm_jefe_3/rm_jefe_3.yy",},},
     {"id":{"name":"rm_jefe_4","path":"rooms/rm_jefe_4/rm_jefe_4.yy",},},
     {"id":{"name":"rm_maizal","path":"rooms/rm_maizal/rm_maizal.yy",},},
+    {"id":{"name":"rm_menu","path":"rooms/rm_menu/rm_menu.yy",},},
     {"id":{"name":"rm_player_test","path":"rooms/rm_player_test/rm_player_test.yy",},},
     {"id":{"name":"player_animation","path":"scripts/player_animation/player_animation.yy",},},
     {"id":{"name":"player_damage","path":"scripts/player_damage/player_damage.yy",},},
@@ -184,6 +186,7 @@
   "resourceType":"GMProject",
   "resourceVersion":"2.0",
   "RoomOrderNodes":[
+    {"roomId":{"name":"rm_menu","path":"rooms/rm_menu/rm_menu.yy",},},
     {"roomId":{"name":"rm_maizal","path":"rooms/rm_maizal/rm_maizal.yy",},},
     {"roomId":{"name":"rm_jefe_1","path":"rooms/rm_jefe_1/rm_jefe_1.yy",},},
     {"roomId":{"name":"rm_jefe_2","path":"rooms/rm_jefe_2/rm_jefe_2.yy",},},
