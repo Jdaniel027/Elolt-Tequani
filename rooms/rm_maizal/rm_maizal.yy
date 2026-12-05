@@ -13,6 +13,7 @@
     {"name":"inst_74CEF071","path":"rooms/rm_maizal/rm_maizal.yy",},
     {"name":"inst_65DFC08E","path":"rooms/rm_maizal/rm_maizal.yy",},
     {"name":"inst_9AC60FB","path":"rooms/rm_maizal/rm_maizal.yy",},
+    {"name":"inst_1DCA552E","path":"rooms/rm_maizal/rm_maizal.yy",},
   ],
   "isDnd":false,
   "layers":[
@@ -29,6 +30,7 @@
     {"$GMRInstanceLayer":"","%Name":"Jugador","depth":200,"effectEnabled":true,"effectType":null,"gridX":64,"gridY":64,"hierarchyFrozen":false,"inheritLayerDepth":false,"inheritLayerSettings":false,"inheritSubLayers":true,"inheritVisibility":true,"instances":[
         {"$GMRInstance":"v4","%Name":"inst_74F22207","colour":4294967295,"frozen":false,"hasCreationCode":false,"ignore":false,"imageIndex":0,"imageSpeed":1.0,"inheritCode":false,"inheritedItemId":null,"inheritItemSettings":false,"isDnd":false,"name":"inst_74F22207","objectId":{"name":"Camara","path":"objects/Camara/Camara.yy",},"properties":[],"resourceType":"GMRInstance","resourceVersion":"2.0","rotation":0.0,"scaleX":1.0,"scaleY":1.0,"x":384.0,"y":384.0,},
         {"$GMRInstance":"v4","%Name":"inst_9AC60FB","colour":4294967295,"frozen":false,"hasCreationCode":false,"ignore":false,"imageIndex":0,"imageSpeed":1.0,"inheritCode":false,"inheritedItemId":null,"inheritItemSettings":false,"isDnd":false,"name":"inst_9AC60FB","objectId":{"name":"obj_player","path":"objects/obj_player/obj_player.yy",},"properties":[],"resourceType":"GMRInstance","resourceVersion":"2.0","rotation":0.0,"scaleX":1.5,"scaleY":1.5,"x":192.0,"y":576.0,},
+        {"$GMRInstance":"v4","%Name":"inst_1DCA552E","colour":4294967295,"frozen":false,"hasCreationCode":false,"ignore":false,"imageIndex":0,"imageSpeed":1.0,"inheritCode":false,"inheritedItemId":null,"inheritItemSettings":false,"isDnd":false,"name":"inst_1DCA552E","objectId":{"name":"obj_player_spawn","path":"objects/obj_player_spawn/obj_player_spawn.yy",},"properties":[],"resourceType":"GMRInstance","resourceVersion":"2.0","rotation":0.0,"scaleX":1.0,"scaleY":1.0,"x":192.0,"y":520.0,},
       ],"layers":[],"name":"Jugador","properties":[],"resourceType":"GMRInstanceLayer","resourceVersion":"2.0","userdefinedDepth":false,"visible":true,},
     {"$GMRTileLayer":"","%Name":"Hitbox","depth":300,"effectEnabled":true,"effectType":null,"gridX":64,"gridY":64,"hierarchyFrozen":true,"inheritLayerDepth":false,"inheritLayerSettings":false,"inheritSubLayers":true,"inheritVisibility":true,"layers":[],"name":"Hitbox","properties":[],"resourceType":"GMRTileLayer","resourceVersion":"2.0","tiles":{"SerialiseHeight":48,"SerialiseWidth":160,"TileCompressedData":[
           -4846,0,7,2,3,2,2,3,2,3,-16,0,7,2,3,2,2,3,2,3,-130,0,7,6,7,6,6,7,6,7,-16,0,7,6,7,6,6,7,6,7,-78,0,-6,

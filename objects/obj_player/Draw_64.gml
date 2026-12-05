@@ -1,81 +1,397 @@
 
+/// DRAW GUI EVENT - obj_player
+
+
 // ==================================================
-// VIDA
+// CONFIGURACION GENERAL
 // ==================================================
+
+var gui_w = display_get_gui_width();
+var gui_h = display_get_gui_height();
 
 draw_set_alpha(1);
 draw_set_color(c_white);
-
-draw_text(
-    16,
-    16,
-    "VIDA: "
-    + string(hp)
-    + " / "
-    + string(max_hp)
-);
+draw_set_halign(fa_left);
+draw_set_valign(fa_top);
 
 
 // ==================================================
-// ESCUDO
+// VIDA - CORAZONES PERSONALIZADOS
 // ==================================================
 
-draw_text(
-    16,
-    36,
-    "ESCUDO: "
-    + string(floor(shield_durability))
-    + " / "
-    + string(shield_max)
+var heart_x = 25;
+var heart_y = 18;
+var heart_size = 22;
+var heart_spacing = 34;
+
+for (var i = 0; i < max_hp; i++) {
+
+    var hx = heart_x + (i * heart_spacing);
+    var hy = heart_y;
+
+    if (i < hp) {
+        draw_set_color(make_color_rgb(235, 45, 65));
+    }
+    else {
+        draw_set_color(make_color_rgb(65, 65, 75));
+    }
+
+    // Punta inferior del corazon.
+    draw_triangle(
+        hx,
+        hy + 9,
+        hx + heart_size,
+        hy + 9,
+        hx + heart_size * 0.5,
+        hy + heart_size,
+        false
+    );
+
+    // Dos partes redondeadas superiores.
+    draw_circle(
+        hx + 6,
+        hy + 8,
+        7,
+        false
+    );
+
+    draw_circle(
+        hx + 16,
+        hy + 8,
+        7,
+        false
+    );
+}
+
+
+// ==================================================
+// ESCUDO - SILUETA CURVA
+// ==================================================
+
+var shield_x = 27;
+var shield_y = 58;
+
+var shield_w = 42;
+var shield_h = 48;
+
+var shield_cx = shield_x + shield_w * 0.5;
+
+var shield_ratio = 0;
+
+if (shield_max > 0) {
+    shield_ratio = clamp(
+        shield_durability / shield_max,
+        0,
+        1
+    );
+}
+
+
+// ==================================================
+// CONSTRUIR CONTORNO DEL ESCUDO
+// ==================================================
+
+// El contorno se construye con curvas Bezier.
+// La forma tiene una parte superior redondeada
+// y termina en una punta inferior.
+
+var shield_outline_x = [];
+var shield_outline_y = [];
+
+var shield_steps = 12;
+
+
+// --------------------------------------------------
+// CURVA SUPERIOR IZQUIERDA
+// --------------------------------------------------
+
+for (var i = 0; i <= shield_steps; i++) {
+
+    var t = i / shield_steps;
+    var u = 1 - t;
+
+    var bx =
+        u * u * u * shield_cx
+        + 3 * u * u * t * (shield_x + 1)
+        + 3 * u * t * t * (shield_x + 2)
+        + t * t * t * (shield_x + 4);
+
+    var by =
+        u * u * u * (shield_y + 3)
+        + 3 * u * u * t * (shield_y - 1)
+        + 3 * u * t * t * (shield_y + 5)
+        + t * t * t * (shield_y + 12);
+
+    array_push(shield_outline_x, bx);
+    array_push(shield_outline_y, by);
+}
+
+
+// --------------------------------------------------
+// CURVA INFERIOR IZQUIERDA
+// --------------------------------------------------
+
+for (var i = 1; i <= shield_steps; i++) {
+
+    var t = i / shield_steps;
+    var u = 1 - t;
+
+    var bx =
+        u * u * u * (shield_x + 4)
+        + 3 * u * u * t * (shield_x + 2)
+        + 3 * u * t * t * (shield_cx - 8)
+        + t * t * t * shield_cx;
+
+    var by =
+        u * u * u * (shield_y + 12)
+        + 3 * u * u * t * (shield_y + 25)
+        + 3 * u * t * t * (shield_y + 36)
+        + t * t * t * (shield_y + shield_h);
+
+    array_push(shield_outline_x, bx);
+    array_push(shield_outline_y, by);
+}
+
+
+// --------------------------------------------------
+// CURVA INFERIOR DERECHA
+// --------------------------------------------------
+
+for (var i = shield_steps - 1; i >= 0; i--) {
+
+    var t = i / shield_steps;
+    var u = 1 - t;
+
+    var bx =
+        u * u * u * (shield_x + shield_w - 4)
+        + 3 * u * u * t * (shield_x + shield_w - 2)
+        + 3 * u * t * t * (shield_cx + 8)
+        + t * t * t * shield_cx;
+
+    var by =
+        u * u * u * (shield_y + 12)
+        + 3 * u * u * t * (shield_y + 25)
+        + 3 * u * t * t * (shield_y + 36)
+        + t * t * t * (shield_y + shield_h);
+
+    array_push(shield_outline_x, bx);
+    array_push(shield_outline_y, by);
+}
+
+
+// --------------------------------------------------
+// CURVA SUPERIOR DERECHA
+// --------------------------------------------------
+
+for (var i = shield_steps - 1; i >= 0; i--) {
+
+    var t = i / shield_steps;
+    var u = 1 - t;
+
+    var bx =
+        u * u * u * (shield_x + shield_w - 4)
+        + 3 * u * u * t * (shield_x + shield_w - 2)
+        + 3 * u * t * t * (shield_x + shield_w - 1)
+        + t * t * t * shield_cx;
+
+    var by =
+        u * u * u * (shield_y + 12)
+        + 3 * u * u * t * (shield_y + 5)
+        + 3 * u * t * t * (shield_y - 1)
+        + t * t * t * (shield_y + 3);
+
+    array_push(shield_outline_x, bx);
+    array_push(shield_outline_y, by);
+}
+
+
+// ==================================================
+// DIBUJAR SILUETA OSCURA
+// ==================================================
+
+draw_set_color(make_color_rgb(35, 48, 65));
+
+draw_primitive_begin(pr_trianglefan);
+
+draw_vertex(
+    shield_cx,
+    shield_y + shield_h * 0.48
 );
 
-// Fondo de la barra.
-draw_set_color(c_dkgray);
+for (var i = 0; i < array_length(shield_outline_x); i++) {
 
-draw_rectangle(
-    16,
-    56,
-    116,
-    64,
-    false
+    draw_vertex(
+        shield_outline_x[i],
+        shield_outline_y[i]
+    );
+}
+
+draw_primitive_end();
+
+
+// ==================================================
+// RELLENO AZUL DEL ESCUDO
+// ==================================================
+
+if (shield_ratio > 0) {
+
+    draw_set_color(
+        make_color_rgb(20, 145, 255)
+    );
+
+    // Escudo completamente cargado.
+    if (shield_ratio >= 0.999) {
+
+        draw_primitive_begin(pr_trianglefan);
+
+        draw_vertex(
+            shield_cx,
+            shield_y + shield_h * 0.48
+        );
+
+        for (var i = 0; i < array_length(shield_outline_x); i++) {
+
+            draw_vertex(
+                shield_outline_x[i],
+                shield_outline_y[i]
+            );
+        }
+
+        draw_primitive_end();
+    }
+
+    // Escudo parcialmente cargado.
+    else {
+
+        // Altura donde comienza el relleno.
+        var fill_top =
+            shield_y + shield_h * (1 - shield_ratio);
+
+        fill_top = clamp(
+            fill_top,
+            shield_y + 12,
+            shield_y + shield_h
+        );
+
+
+        // Buscar el punto de interseccion en la curva izquierda.
+        var low = 0;
+        var high = 1;
+
+        for (var i = 0; i < 18; i++) {
+
+            var t = (low + high) * 0.5;
+            var u = 1 - t;
+
+            var by =
+                u * u * u * (shield_y + 12)
+                + 3 * u * u * t * (shield_y + 25)
+                + 3 * u * t * t * (shield_y + 36)
+                + t * t * t * (shield_y + shield_h);
+
+            if (by < fill_top) {
+                low = t;
+            }
+            else {
+                high = t;
+            }
+        }
+
+        var start_t = (low + high) * 0.5;
+
+
+        // Dibujar el relleno inferior.
+        draw_primitive_begin(pr_trianglefan);
+
+        draw_vertex(
+            shield_cx,
+            (fill_top + shield_y + shield_h) * 0.5
+        );
+
+
+        // Borde izquierdo hacia la punta.
+        for (var i = 0; i <= shield_steps; i++) {
+
+            var t = start_t + (1 - start_t) * (i / shield_steps);
+            var u = 1 - t;
+
+            var bx =
+                u * u * u * (shield_x + 4)
+                + 3 * u * u * t * (shield_x + 2)
+                + 3 * u * t * t * (shield_cx - 8)
+                + t * t * t * shield_cx;
+
+            var by =
+                u * u * u * (shield_y + 12)
+                + 3 * u * u * t * (shield_y + 25)
+                + 3 * u * t * t * (shield_y + 36)
+                + t * t * t * (shield_y + shield_h);
+
+            draw_vertex(bx, by);
+        }
+
+
+        // Borde derecho desde la punta hacia arriba.
+        for (var i = shield_steps; i >= 0; i--) {
+
+            var t = start_t + (1 - start_t) * (i / shield_steps);
+            var u = 1 - t;
+
+            var bx =
+                u * u * u * (shield_x + shield_w - 4)
+                + 3 * u * u * t * (shield_x + shield_w - 2)
+                + 3 * u * t * t * (shield_cx + 8)
+                + t * t * t * shield_cx;
+
+            var by =
+                u * u * u * (shield_y + 12)
+                + 3 * u * u * t * (shield_y + 25)
+                + 3 * u * t * t * (shield_y + 36)
+                + t * t * t * (shield_y + shield_h);
+
+            draw_vertex(bx, by);
+        }
+
+        draw_primitive_end();
+    }
+}
+
+
+// ==================================================
+// BORDE CLARO DEL ESCUDO
+// ==================================================
+
+draw_set_color(
+    make_color_rgb(165, 215, 255)
 );
 
-// Relleno entre 0 y 100 píxeles.
-var shield_width = clamp(
-    100 * (shield_durability / shield_max),
-    0,
-    100
-);
+for (var i = 0; i < array_length(shield_outline_x); i++) {
+
+    var next = (i + 1) mod array_length(shield_outline_x);
+
+    draw_line(
+        shield_outline_x[i],
+        shield_outline_y[i],
+        shield_outline_x[next],
+        shield_outline_y[next]
+    );
+}
+
+
+// ==================================================
+// INDICADOR DE ESCUDO ROTO
+// ==================================================
 
 if (shield_broken) {
+
     draw_set_color(c_red);
+
+    draw_text(
+        shield_x + shield_w + 12,
+        shield_y + 15,
+        "ROTO"
+    );
 }
-else {
-    draw_set_color(c_aqua);
-}
-
-draw_rectangle(
-    16,
-    56,
-    16 + shield_width,
-    64,
-    false
-);
-
-
-// ==================================================
-// MONEDAS
-// ==================================================
-
-draw_set_alpha(1);
-draw_set_color(c_yellow);
-
-draw_text(
-    20,
-    65,
-    "Monedas: " + string(coins)
-);
-
 
 // ==================================================
 // MENSAJE DE HABILIDAD DESBLOQUEADA
@@ -90,14 +406,9 @@ if (ability_message_open) {
 
     if (message != noone) {
 
-        // Dimensiones de la GUI.
-        var gui_w = display_get_gui_width();
-        var gui_h = display_get_gui_height();
-
         var center_x = gui_w * 0.5;
         var center_y = gui_h * 0.5;
 
-        // Dimensiones del panel.
         var panel_w = min(560, gui_w - 40);
         var panel_h = 270;
 
@@ -108,9 +419,7 @@ if (ability_message_open) {
         var panel_bottom = center_y + panel_h * 0.5;
 
 
-        // ==========================================
         // FONDO OSCURO
-        // ==========================================
 
         draw_set_alpha(0.80);
         draw_set_color(c_black);
@@ -124,9 +433,7 @@ if (ability_message_open) {
         );
 
 
-        // ==========================================
         // SOMBRA
-        // ==========================================
 
         draw_set_alpha(0.5);
         draw_set_color(c_black);
@@ -140,9 +447,7 @@ if (ability_message_open) {
         );
 
 
-        // ==========================================
         // PANEL PRINCIPAL
-        // ==========================================
 
         draw_set_alpha(1);
         draw_set_color(
@@ -158,9 +463,7 @@ if (ability_message_open) {
         );
 
 
-        // ==========================================
         // BORDE
-        // ==========================================
 
         draw_set_color(
             make_color_rgb(255, 190, 40)
@@ -175,9 +478,7 @@ if (ability_message_open) {
         );
 
 
-        // ==========================================
         // TITULO
-        // ==========================================
 
         draw_set_color(
             make_color_rgb(255, 210, 60)
@@ -193,9 +494,7 @@ if (ability_message_open) {
         );
 
 
-        // ==========================================
         // SEPARADOR
-        // ==========================================
 
         draw_set_color(c_white);
 
@@ -207,9 +506,7 @@ if (ability_message_open) {
         );
 
 
-        // ==========================================
         // DESCRIPCION
-        // ==========================================
 
         draw_set_color(c_white);
 
@@ -222,9 +519,7 @@ if (ability_message_open) {
         );
 
 
-        // ==========================================
         // TECLA DE HABILIDAD
-        // ==========================================
 
         draw_set_color(
             make_color_rgb(255, 190, 40)
@@ -237,9 +532,7 @@ if (ability_message_open) {
         );
 
 
-        // ==========================================
         // INDICACION PARA CONTINUAR
-        // ==========================================
 
         draw_set_color(c_white);
 

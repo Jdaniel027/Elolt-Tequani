@@ -1,3 +1,4 @@
+
 // ==========================================
 // MUERTE
 // ==========================================
@@ -13,6 +14,27 @@ if (
     image_index = image_number - 1;
     image_speed = 0;
 
+    // ==========================================
+    // DIFICULTAD HARDCORE
+    // ==========================================
+
+    if (global.game_difficulty == 1) {
+
+        show_debug_message("HARDCORE: PARTIDA TERMINADA");
+
+        instance_destroy();
+
+        room_goto(rm_menu);
+
+        exit;
+    }
+
+
+    // ==========================================
+    // DIFICULTAD NORMAL
+    // ==========================================
+
+    // Restablecer vida.
     dead = false;
     hp = max_hp;
     taking_damage = false;
@@ -22,14 +44,45 @@ if (
 
     vertical_speed = 0;
 
+    // Cancelar acciones.
     attacking = false;
     casting_fireball = false;
     throwing_grenade = false;
     dash_active = false;
 
+    attack_hitbox_active = false;
+    fireball_spawned = false;
+    grenade_spawned = false;
+
     state = PlayerState.IDLE;
 
+
+    // ==========================================
+    // RESTABLECER ESCUDO
+    // ==========================================
+
+    shield_durability = shield_max;
+
+    shield_active = false;
+    shield_broken = false;
+
+    shield_regen_timer = 0;
+    shield_break_timer = 0;
+    shield_hit_timer = 0;
+
+    shield_anim_state = 0;
+
+    show_debug_message(
+        "NORMAL: ESCUDO RESTABLECIDO AL 100%"
+    );
+
+
+    // ==========================================
+    // REINICIAR HABITACION
+    // ==========================================
+
     room_restart();
+
     exit;
 }
 
