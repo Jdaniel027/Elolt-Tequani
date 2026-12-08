@@ -153,7 +153,8 @@ debug_counter = 0;
 // ==================================================
 // PERSISTENCIA
 // ==================================================
-
+// Presentaciones de jefes ya vistas.
+boss1_intro_seen = false;
 persistent = true;
 
 

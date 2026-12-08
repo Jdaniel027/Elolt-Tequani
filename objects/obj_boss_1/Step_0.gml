@@ -6,12 +6,125 @@
 if (is_dead && boss_state != BOSS_DEATH) exit;
 
 
+
+// ==========================================
+// DIÁLOGO INICIAL
+// ==========================================
+
+if (dialogue_active) {
+
+    // Iniciar el diálogo cuando el jugador exista.
+    if (!dialogue_started) {
+
+        var dialogue_player = instance_find(obj_player, 0);
+
+        if (dialogue_player != noone) {
+
+            // Bloquear al jugador.
+            dialogue_player.ability_message_open = true;
+            dialogue_player.player_locked = true;
+
+            dialogue_player.move = 0;
+            dialogue_player.vertical_speed = 0;
+
+            dialogue_player.dash_active = false;
+            dialogue_player.dash_timer = 0;
+
+            dialogue_player.attacking = false;
+            dialogue_player.casting_fireball = false;
+            dialogue_player.throwing_grenade = false;
+
+            dialogue_player.attack_hitbox_active = false;
+
+            // Eliminar cualquier hitbox anterior.
+            for (var i = 0; i < array_length(attack_hitbox_list); i++) {
+                if (instance_exists(attack_hitbox_list[i])) {
+                    instance_destroy(attack_hitbox_list[i]);
+                }
+            }
+
+            attack_hitbox_list = [];
+            attack_hitbox_active = false;
+
+            for (var i = 0; i < array_length(random_hitbox_list); i++) {
+                if (instance_exists(random_hitbox_list[i])) {
+                    instance_destroy(random_hitbox_list[i]);
+                }
+            }
+
+            random_hitbox_list = [];
+            random_hitbox_active = false;
+            random_hitbox_stage = -1;
+
+            // Crear el cuadro de diálogo.
+            var dialogue_message = instance_create_depth(
+                0,
+                0,
+                -100000,
+                obj_ability_message
+            );
+
+            if (dialogue_message != noone) {
+
+                dialogue_message.player_owner = dialogue_player;
+
+                dialogue_message.configure_boss_dialogue(
+                    dialogue_pages,
+                    id
+                );
+
+                dialogue_started = true;
+
+                show_debug_message("JEFE 1: Diálogo iniciado");
+            }
+            else {
+
+                dialogue_player.ability_message_open = false;
+                dialogue_player.player_locked = false;
+
+                dialogue_active = false;
+
+                show_debug_message("ERROR: No se pudo crear el diálogo del jefe");
+            }
+        }
+    }
+
+    // Mantener al jefe en IDLE durante el diálogo.
+    boss_state = BOSS_IDLE;
+
+    sprite_index = sprite_idle;
+    image_speed = 1;
+
+    // No ejecutar movimiento, ataques ni hitboxes.
+    exit;
+}
+
+
+
 // ==========================================
 // CONVERSIÓN DE TIEMPO REAL
 // ==========================================
 
 var elapsed_seconds = delta_time / 1000000;
+// ==========================================
+// PAUSA DESPUÉS DEL DIÁLOGO
+// ==========================================
 
+if (post_dialogue_pause > 0) {
+
+    post_dialogue_pause -= elapsed_seconds;
+
+    boss_state = BOSS_IDLE;
+
+    sprite_index = sprite_idle;
+    image_speed = 1;
+
+    attack_counter = 0;
+    attack_ready = false;
+
+    // No mover al jefe ni ejecutar ataques todavía.
+    exit;
+}
 
 // ==========================================
 // ESPERA INICIAL Y CONTADOR DE ATAQUES

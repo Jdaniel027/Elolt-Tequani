@@ -8,63 +8,53 @@ function player_receive_damage() {
         return;
     }
 
+
     // ==========================================
     // DETECTAR HITBOX DEL JEFE
     // ==========================================
 
-    
-var touching_source = noone;
-var boss_owner = noone;
-var boss_serial = -1;
+    var touching_source = noone;
+    var boss_owner = noone;
+    var boss_serial = -1;
 
-// ==========================================
-// DETECTAR HITBOX DEL JEFE
-// ==========================================
+    var total_hitboxes = instance_number(obj_boss_attack_hitbox);
 
-// Comprobar manualmente la intersección
-// entre el rectángulo del jugador y cada hitbox.
+    for (var i = 0; i < total_hitboxes; i++) {
 
-var total_hitboxes = instance_number(obj_boss_attack_hitbox);
+        var hb = instance_find(obj_boss_attack_hitbox, i);
 
-for (var i = 0; i < total_hitboxes; i++) {
+        if (hb == noone) {
+            continue;
+        }
 
-    var hb = instance_find(obj_boss_attack_hitbox, i);
+        var hitbox_left = hb.x - hb.hitbox_width / 2;
+        var hitbox_right = hb.x + hb.hitbox_width / 2;
 
-    if (hb == noone) continue;
+        var hitbox_top = hb.y - hb.hitbox_height / 2;
+        var hitbox_bottom = hb.y + hb.hitbox_height / 2;
 
-    var hitbox_left = hb.x - hb.hitbox_width / 2;
-    var hitbox_right = hb.x + hb.hitbox_width / 2;
+        if (
+            bbox_right > hitbox_left
+            && bbox_left < hitbox_right
+            && bbox_bottom > hitbox_top
+            && bbox_top < hitbox_bottom
+        ) {
 
-    var hitbox_top = hb.y - hb.hitbox_height / 2;
-    var hitbox_bottom = hb.y + hb.hitbox_height / 2;
+            if (instance_exists(hb.owner_id)) {
 
-    // Comprobar intersección de rectángulos.
+                var owner = hb.owner_id;
 
-    if (
-        bbox_right > hitbox_left
-        && bbox_left < hitbox_right
-        && bbox_bottom > hitbox_top
-        && bbox_top < hitbox_bottom
-    ) {
+                if (owner.last_player_attack != hb.attack_serial) {
 
-        if (instance_exists(hb.owner_id)) {
+                    touching_source = hb;
+                    boss_owner = owner;
+                    boss_serial = hb.attack_serial;
 
-            var owner = hb.owner_id;
-
-            // Evitar recibir daño dos veces
-            // durante el mismo ataque.
-
-            if (owner.last_player_attack != hb.attack_serial) {
-
-                touching_source = hb;
-                boss_owner = owner;
-                boss_serial = hb.attack_serial;
-
-                break;
+                    break;
+                }
             }
         }
     }
-}
 
 
     // ==========================================
@@ -83,6 +73,7 @@ for (var i = 0; i < total_hitboxes; i++) {
     if (touching_source == noone) {
         return;
     }
+
 
     // ==========================================
     // EL ESCUDO BLOQUEA EL DAÑO
@@ -109,7 +100,6 @@ for (var i = 0; i < total_hitboxes; i++) {
             touching_source.knockback_speed =
                 enemy_push * 2;
 
-            // Registrar que este ataque ya golpeó el escudo.
             if (boss_owner != noone) {
                 boss_owner.last_player_attack = boss_serial;
             }
@@ -127,6 +117,7 @@ for (var i = 0; i < total_hitboxes; i++) {
         return;
     }
 
+
     // ==========================================
     // REGISTRAR GOLPE DEL JEFE
     // ==========================================
@@ -134,6 +125,7 @@ for (var i = 0; i < total_hitboxes; i++) {
     if (boss_owner != noone) {
         boss_owner.last_player_attack = boss_serial;
     }
+
 
     // ==========================================
     // RESTAR VIDA
@@ -143,6 +135,7 @@ for (var i = 0; i < total_hitboxes; i++) {
 
     invincibility_timer = invincibility_duration;
     damage_freeze_timer = damage_freeze_duration;
+
 
     // ==========================================
     // CANCELAR ACCIONES
@@ -171,6 +164,7 @@ for (var i = 0; i < total_hitboxes; i++) {
         taking_damage = true;
     }
 
+
     // ==========================================
     // GRANOS EXPULSADOS
     // ==========================================
@@ -194,8 +188,9 @@ for (var i = 0; i < total_hitboxes; i++) {
         );
     }
 
+
     // ==========================================
-    // RETROCESO HORIZONTAL
+    // RETROCESO HORIZONTAL CON COLISIONES
     // ==========================================
 
     var push_direction = sign(
@@ -208,13 +203,18 @@ for (var i = 0; i < total_hitboxes; i++) {
 
     repeat (8) {
 
-        if (!place_meeting(
+        // Comprobar todas las colisiones del jugador.
+        if (!player_meets_wall(
             x + push_direction,
-            y,
-            obj_solid
+            y
         )) {
 
             x += push_direction;
+        }
+        else {
+
+            // Detener el retroceso al encontrar una pared.
+            break;
         }
     }
 }

@@ -140,7 +140,10 @@ recibir_dano = function(_cantidad)
     if (is_dead || hp <= 0) {
         return;
     }
-
+	// El jefe no puede recibir daño durante su presentación.
+	if (dialogue_active) {
+		return;
+	}
     hp -= _cantidad;
     hp = max(0, hp);
 
@@ -185,3 +188,36 @@ recibir_dano = function(_cantidad)
         image_speed = 1;
     }
 };
+
+ // ==================================================
+// DIÁLOGO INICIAL DEL JEFE
+// ==================================================
+
+var intro_player = instance_find(obj_player, 0);
+
+// Comprobar si el jugador ya vio la presentación.
+dialogue_active = true;
+
+if (intro_player != noone) {
+    dialogue_active = !intro_player.boss1_intro_seen;
+}
+
+dialogue_started = false;
+
+// Textos provisionales.
+// Agrega o elimina páginas dentro de este arreglo.
+dialogue_pages = [
+    "¿Quién se atreve a entrar en este lugar?",
+    "Has llegado demasiado lejos para alguien como tú.",
+    "¡Veamos si eres capaz de superar mi fuerza!"
+];
+
+// Pausa posterior a la presentación.
+post_dialogue_pause = 0;
+
+// El diálogo sustituye la espera inicial.
+initial_idle = false;
+initial_idle_timer = 0;
+
+attack_counter = 0;
+attack_ready = false;

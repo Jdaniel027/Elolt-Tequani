@@ -393,157 +393,194 @@ if (shield_broken) {
     );
 }
 
-// ==================================================
-// MENSAJE DE HABILIDAD DESBLOQUEADA
-// ==================================================
+
+ // ==================================================
+ // MENSAJES Y DIÁLOGOS
+ // ==================================================
 
 if (ability_message_open) {
 
-    var message = instance_find(
-        obj_ability_message,
-        0
-    );
+    var message = instance_find(obj_ability_message, 0);
 
     if (message != noone) {
 
         var center_x = gui_w * 0.5;
         var center_y = gui_h * 0.5;
 
-        var panel_w = min(560, gui_w - 40);
-        var panel_h = 270;
+        // ==================================================
+        // MODO 0: MENSAJE DE HABILIDAD
+        // ==================================================
 
-        var panel_left = center_x - panel_w * 0.5;
-        var panel_top = center_y - panel_h * 0.5;
+        if (message.message_mode == 0) {
 
-        var panel_right = center_x + panel_w * 0.5;
-        var panel_bottom = center_y + panel_h * 0.5;
+            var panel_w = min(560, gui_w - 40);
+            var panel_h = 270;
 
+            var panel_left = center_x - panel_w * 0.5;
+            var panel_top = center_y - panel_h * 0.5;
 
-        // FONDO OSCURO
+            var panel_right = center_x + panel_w * 0.5;
+            var panel_bottom = center_y + panel_h * 0.5;
 
-        draw_set_alpha(0.80);
-        draw_set_color(c_black);
+            // FONDO OSCURO
+            draw_set_alpha(0.80);
+            draw_set_color(c_black);
+            draw_rectangle(0, 0, gui_w, gui_h, false);
 
-        draw_rectangle(
-            0,
-            0,
-            gui_w,
-            gui_h,
-            false
-        );
+            // SOMBRA
+            draw_set_alpha(0.5);
+            draw_set_color(c_black);
+            draw_rectangle(
+                panel_left + 8,
+                panel_top + 8,
+                panel_right + 8,
+                panel_bottom + 8,
+                false
+            );
 
+            // PANEL PRINCIPAL
+            draw_set_alpha(1);
+            draw_set_color(make_color_rgb(25, 30, 42));
+            draw_rectangle(
+                panel_left,
+                panel_top,
+                panel_right,
+                panel_bottom,
+                false
+            );
 
-        // SOMBRA
+            // BORDE
+            draw_set_color(make_color_rgb(255, 190, 40));
+            draw_rectangle(
+                panel_left,
+                panel_top,
+                panel_right,
+                panel_bottom,
+                true
+            );
 
-        draw_set_alpha(0.5);
-        draw_set_color(c_black);
+            // TÍTULO
+            draw_set_color(make_color_rgb(255, 210, 60));
+            draw_set_halign(fa_center);
+            draw_set_valign(fa_middle);
+            draw_text(
+                center_x,
+                panel_top + 45,
+                message.message_title
+            );
 
-        draw_rectangle(
-            panel_left + 8,
-            panel_top + 8,
-            panel_right + 8,
-            panel_bottom + 8,
-            false
-        );
+            // SEPARADOR
+            draw_set_color(c_white);
+            draw_line(
+                panel_left + 35,
+                panel_top + 78,
+                panel_right - 35,
+                panel_top + 78
+            );
 
+            // DESCRIPCIÓN
+            draw_set_color(c_white);
+            draw_text_ext(
+                center_x,
+                panel_top + 125,
+                message.message_text,
+                26,
+                panel_w - 70
+            );
 
-        // PANEL PRINCIPAL
+            // TECLA DE HABILIDAD
+            draw_set_color(make_color_rgb(255, 190, 40));
+            draw_text(
+                center_x,
+                panel_bottom - 65,
+                "TECLA: " + message.message_key
+            );
 
-        draw_set_alpha(1);
-        draw_set_color(
-            make_color_rgb(25, 30, 42)
-        );
-
-        draw_rectangle(
-            panel_left,
-            panel_top,
-            panel_right,
-            panel_bottom,
-            false
-        );
-
-
-        // BORDE
-
-        draw_set_color(
-            make_color_rgb(255, 190, 40)
-        );
-
-        draw_rectangle(
-            panel_left,
-            panel_top,
-            panel_right,
-            panel_bottom,
-            true
-        );
-
-
-        // TITULO
-
-        draw_set_color(
-            make_color_rgb(255, 210, 60)
-        );
-
-        draw_set_halign(fa_center);
-        draw_set_valign(fa_middle);
-
-        draw_text(
-            center_x,
-            panel_top + 45,
-            message.message_title
-        );
-
-
-        // SEPARADOR
-
-        draw_set_color(c_white);
-
-        draw_line(
-            panel_left + 35,
-            panel_top + 78,
-            panel_right - 35,
-            panel_top + 78
-        );
-
-
-        // DESCRIPCION
-
-        draw_set_color(c_white);
-
-        draw_text_ext(
-            center_x,
-            panel_top + 125,
-            message.message_text,
-            26,
-            panel_w - 70
-        );
+            // INDICACIÓN
+            draw_set_color(c_white);
+            draw_text(
+                center_x,
+                panel_bottom - 30,
+                "PRESIONA ENTER PARA CONTINUAR"
+            );
+        }
 
 
-        // TECLA DE HABILIDAD
+        // ==================================================
+        // MODO 1: DIÁLOGO DE JEFE
+        // ==================================================
 
-        draw_set_color(
-            make_color_rgb(255, 190, 40)
-        );
+        else if (message.message_mode == 1) {
 
-        draw_text(
-            center_x,
-            panel_bottom - 65,
-            "TECLA: " + message.message_key
-        );
+            var panel_w = min(900, gui_w - 50);
+            var panel_h = 180;
 
+            var panel_left = center_x - panel_w * 0.5;
+            var panel_top = gui_h - panel_h - 35;
 
-        // INDICACION PARA CONTINUAR
+            var panel_right = center_x + panel_w * 0.5;
+            var panel_bottom = panel_top + panel_h;
 
-        draw_set_color(c_white);
+            // PANEL OSCURO SEMITRANSPARENTE
+            draw_set_alpha(0.92);
+            draw_set_color(make_color_rgb(20, 23, 32));
 
-        draw_text(
-            center_x,
-            panel_bottom - 30,
-            "PRESIONA ENTER PARA CONTINUAR"
-        );
+            draw_roundrect(
+                panel_left,
+                panel_top,
+                panel_right,
+                panel_bottom,
+                false
+            );
+
+            // BORDE CLARO
+            draw_set_alpha(1);
+            draw_set_color(make_color_rgb(210, 190, 145));
+
+            draw_roundrect(
+                panel_left,
+                panel_top,
+                panel_right,
+                panel_bottom,
+                true
+            );
+
+            // TEXTO DEL DIÁLOGO
+            draw_set_color(c_white);
+            draw_set_halign(fa_left);
+            draw_set_valign(fa_top);
+
+            var visible_text = string_copy(
+                message.message_text,
+                1,
+                message.dialogue_visible_characters
+            );
+
+            draw_text_ext(
+                panel_left + 35,
+                panel_top + 35,
+                visible_text,
+                28,
+                panel_w - 70
+            );
+
+            // INDICACIÓN PARA CONTINUAR
+            if (
+                message.dialogue_visible_characters
+                >= string_length(message.message_text)
+            ) {
+
+                draw_set_color(make_color_rgb(220, 205, 165));
+                draw_set_halign(fa_right);
+                draw_text(
+                    panel_right - 30,
+                    panel_bottom - 35,
+                    "ENTER / ESPACIO  ▼"
+                );
+            }
+        }
     }
 }
-
 
 // ==================================================
 // RESTAURAR CONFIGURACION DE DIBUJO
