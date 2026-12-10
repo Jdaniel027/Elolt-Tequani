@@ -70,9 +70,46 @@ function player_receive_damage() {
         );
     }
 
+
+    // ==========================================
+    // DETECTAR CONTACTO CON EL BEBÉ
+    // ==========================================
+
+    if (touching_source == noone) {
+
+        var baby = instance_place(
+            x,
+            y,
+            obj_boss_2_bebe
+        );
+
+        if (
+            baby != noone
+            && baby.contact_enabled
+            && baby.contact_cooldown <= 0
+        ) {
+
+            touching_source = baby;
+        }
+    }
+
+
+    // ==========================================
+    // VALIDAR CONTACTO
+    // ==========================================
+
     if (touching_source == noone) {
         return;
     }
+
+
+    // ==========================================
+    // IDENTIFICAR SI ES EL BEBÉ
+    // ==========================================
+
+    var is_baby_contact = (
+        touching_source.object_index == obj_boss_2_bebe
+    );
 
 
     // ==========================================
@@ -100,8 +137,14 @@ function player_receive_damage() {
             touching_source.knockback_speed =
                 enemy_push * 2;
 
+            // REGISTRAR GOLPE DEL JEFE
             if (boss_owner != noone) {
                 boss_owner.last_player_attack = boss_serial;
+            }
+
+            // TIEMPO DE RECARGA DEL CONTACTO DEL BEBÉ
+            if (is_baby_contact) {
+                touching_source.contact_cooldown = 0.75;
             }
 
             if (shield_durability <= 0) {
@@ -124,6 +167,15 @@ function player_receive_damage() {
 
     if (boss_owner != noone) {
         boss_owner.last_player_attack = boss_serial;
+    }
+
+
+    // ==========================================
+    // TIEMPO DE RECARGA DEL CONTACTO DEL BEBÉ
+    // ==========================================
+
+    if (is_baby_contact) {
+        touching_source.contact_cooldown = 0.75;
     }
 
 
@@ -203,7 +255,6 @@ function player_receive_damage() {
 
     repeat (8) {
 
-        // Comprobar todas las colisiones del jugador.
         if (!player_meets_wall(
             x + push_direction,
             y
@@ -213,7 +264,6 @@ function player_receive_damage() {
         }
         else {
 
-            // Detener el retroceso al encontrar una pared.
             break;
         }
     }

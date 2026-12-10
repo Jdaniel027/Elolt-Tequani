@@ -1,8 +1,13 @@
+/// DRAW GUI - OBJ_BOSS_HEALTHBAR
+
 if (bar_finished || !instance_exists(boss)) {
     exit;
 }
 
+// ==================================================
 // OPACIDAD DEL PARPADEO
+// ==================================================
+
 var current_alpha = 1;
 
 if (death_blinking) {
@@ -11,10 +16,18 @@ if (death_blinking) {
     }
 }
 
+// ==================================================
+// POSICIÓN
+// ==================================================
+
 var gui_width = display_get_gui_width();
 
 bar_x = (gui_width - bar_width) / 2;
 bar_y = 30;
+
+// ==================================================
+// PORCENTAJE DE VIDA
+// ==================================================
 
 var health_percent = clamp(
     boss.hp / boss.max_hp,
@@ -22,7 +35,10 @@ var health_percent = clamp(
     1
 );
 
+// ==================================================
 // APLICAR TRANSPARENCIA
+// ==================================================
+
 draw_set_alpha(fade_alpha * current_alpha);
 
 // FONDO

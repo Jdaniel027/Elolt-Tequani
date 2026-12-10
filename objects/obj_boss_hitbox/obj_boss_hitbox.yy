@@ -9,8 +9,8 @@
   "name":"obj_boss_hitbox",
   "overriddenProperties":[],
   "parent":{
-    "name":"Bosses",
-    "path":"folders/Objects/Bosses.yy",
+    "name":"Boss1",
+    "path":"folders/Objects/Bosses/Boss1.yy",
   },
   "parentObjectId":null,
   "persistent":false,

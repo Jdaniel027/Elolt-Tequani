@@ -1,10 +1,10 @@
 {
   "$GMSprite":"v2",
   "%Name":"spr_boss2_modo_de_ataque1",
-  "bboxMode":0,
-  "bbox_bottom":230,
-  "bbox_left":0,
-  "bbox_right":255,
+  "bboxMode":2,
+  "bbox_bottom":220,
+  "bbox_left":60,
+  "bbox_right":200,
   "bbox_top":0,
   "collisionKind":1,
   "collisionTolerance":0,
@@ -15,10 +15,10 @@
     {"$GMSpriteFrame":"v1","%Name":"fe499b20-a9cb-4648-b562-5a59708b9ae3","name":"fe499b20-a9cb-4648-b562-5a59708b9ae3","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
     {"$GMSpriteFrame":"v1","%Name":"1b1c6f6e-0bd2-47ce-ba6c-58f158195306","name":"1b1c6f6e-0bd2-47ce-ba6c-58f158195306","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
     {"$GMSpriteFrame":"v1","%Name":"a6789e93-7aa4-47a6-b114-780937230475","name":"a6789e93-7aa4-47a6-b114-780937230475","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
+    {"$GMSpriteFrame":"v1","%Name":"ba4573ac-8a8a-4f57-b89e-abdbc5d4b9b2","name":"ba4573ac-8a8a-4f57-b89e-abdbc5d4b9b2","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
     {"$GMSpriteFrame":"v1","%Name":"81842551-125a-4c9b-913c-879731230bd1","name":"81842551-125a-4c9b-913c-879731230bd1","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
     {"$GMSpriteFrame":"v1","%Name":"277a9a56-61d1-4c6f-9b34-c7dc1203466c","name":"277a9a56-61d1-4c6f-9b34-c7dc1203466c","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
     {"$GMSpriteFrame":"v1","%Name":"1e16f830-28e3-4c7c-ac24-f353b3d3c6b6","name":"1e16f830-28e3-4c7c-ac24-f353b3d3c6b6","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
-    {"$GMSpriteFrame":"v1","%Name":"ba4573ac-8a8a-4f57-b89e-abdbc5d4b9b2","name":"ba4573ac-8a8a-4f57-b89e-abdbc5d4b9b2","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
     {"$GMSpriteFrame":"v1","%Name":"5f9cd29d-d45a-4f43-bd15-e4c572b93bc9","name":"5f9cd29d-d45a-4f43-bd15-e4c572b93bc9","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
     {"$GMSpriteFrame":"v1","%Name":"bb22d754-314d-416a-926f-d78ba63da1e7","name":"bb22d754-314d-416a-926f-d78ba63da1e7","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
     {"$GMSpriteFrame":"v1","%Name":"bafb045a-55a7-4fba-88dd-617e1699d30e","name":"bafb045a-55a7-4fba-88dd-617e1699d30e","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
@@ -90,17 +90,17 @@
                 "0":{"$SpriteFrameKeyframe":"","Id":{"name":"a6789e93-7aa4-47a6-b114-780937230475","path":"sprites/spr_boss2_modo_de_ataque1/spr_boss2_modo_de_ataque1.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
               },"Disabled":false,"id":"471ff3ef-fe84-43e7-87d6-d5f03976158e","IsCreationKey":false,"Key":2.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
             {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
+                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"ba4573ac-8a8a-4f57-b89e-abdbc5d4b9b2","path":"sprites/spr_boss2_modo_de_ataque1/spr_boss2_modo_de_ataque1.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
+              },"Disabled":false,"id":"c32aeabf-22a8-4f6a-b3a3-ba2c36b2a8b8","IsCreationKey":false,"Key":3.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
+            {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
                 "0":{"$SpriteFrameKeyframe":"","Id":{"name":"81842551-125a-4c9b-913c-879731230bd1","path":"sprites/spr_boss2_modo_de_ataque1/spr_boss2_modo_de_ataque1.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
-              },"Disabled":false,"id":"08b92180-8f9b-403c-a7b8-a7f24b9b0a42","IsCreationKey":false,"Key":3.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
+              },"Disabled":false,"id":"08b92180-8f9b-403c-a7b8-a7f24b9b0a42","IsCreationKey":false,"Key":4.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
             {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
                 "0":{"$SpriteFrameKeyframe":"","Id":{"name":"277a9a56-61d1-4c6f-9b34-c7dc1203466c","path":"sprites/spr_boss2_modo_de_ataque1/spr_boss2_modo_de_ataque1.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
-              },"Disabled":false,"id":"87da1e5d-1fc4-40cb-bd90-89c6a5ae2d7e","IsCreationKey":false,"Key":4.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
+              },"Disabled":false,"id":"87da1e5d-1fc4-40cb-bd90-89c6a5ae2d7e","IsCreationKey":false,"Key":5.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
             {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
                 "0":{"$SpriteFrameKeyframe":"","Id":{"name":"1e16f830-28e3-4c7c-ac24-f353b3d3c6b6","path":"sprites/spr_boss2_modo_de_ataque1/spr_boss2_modo_de_ataque1.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
-              },"Disabled":false,"id":"4fcf1d40-b4ff-4f15-955c-d731416d7b3b","IsCreationKey":false,"Key":5.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
-            {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
-                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"ba4573ac-8a8a-4f57-b89e-abdbc5d4b9b2","path":"sprites/spr_boss2_modo_de_ataque1/spr_boss2_modo_de_ataque1.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
-              },"Disabled":false,"id":"c32aeabf-22a8-4f6a-b3a3-ba2c36b2a8b8","IsCreationKey":false,"Key":6.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
+              },"Disabled":false,"id":"4fcf1d40-b4ff-4f15-955c-d731416d7b3b","IsCreationKey":false,"Key":6.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
             {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
                 "0":{"$SpriteFrameKeyframe":"","Id":{"name":"5f9cd29d-d45a-4f43-bd15-e4c572b93bc9","path":"sprites/spr_boss2_modo_de_ataque1/spr_boss2_modo_de_ataque1.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
               },"Disabled":false,"id":"06193734-2b7b-470b-987a-d5f2b0012274","IsCreationKey":false,"Key":7.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},

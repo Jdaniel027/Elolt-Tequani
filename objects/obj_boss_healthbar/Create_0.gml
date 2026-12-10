@@ -23,6 +23,7 @@ max_blinks = 6;
 
 // CONTROL DE DESAPARICIÓN
 bar_finished = false;
+
 // DESVANECIMIENTO
 fading_out = false;
 fade_alpha = 1;

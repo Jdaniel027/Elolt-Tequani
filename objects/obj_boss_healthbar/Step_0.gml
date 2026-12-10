@@ -1,11 +1,31 @@
-// Buscar al jefe
-if (!instance_exists(boss)) {
-    if (!death_blinking && !bar_finished) {
+/// STEP - OBJ_BOSS_HEALTHBAR
+
+// ==================================================
+// BUSCAR AL JEFE DE LA HABITACIÓN
+// ==================================================
+
+if (!instance_exists(boss) && !death_blinking && !bar_finished) {
+
+    boss = noone;
+
+    if (instance_exists(obj_boss_1)) {
         boss = instance_find(obj_boss_1, 0);
+    }
+    else if (instance_exists(obj_boss_2)) {
+        boss = instance_find(obj_boss_2, 0);
+    }
+    else if (instance_exists(obj_boss_3)) {
+        boss = instance_find(obj_boss_3, 0);
+    }
+    else if (instance_exists(obj_boss_4)) {
+        boss = instance_find(obj_boss_4, 0);
     }
 }
 
-// Detectar muerte
+// ==================================================
+// DETECTAR MUERTE
+// ==================================================
+
 if (
     instance_exists(boss)
     && boss.hp <= 0
@@ -17,12 +37,16 @@ if (
     blink_count = 0;
 }
 
-// Parpadeo
+// ==================================================
+// PARPADEO
+// ==================================================
+
 if (death_blinking) {
 
     blink_timer++;
 
     if (blink_timer >= blink_duration) {
+
         blink_timer = 0;
         blink_count++;
 
@@ -33,7 +57,10 @@ if (death_blinking) {
     }
 }
 
-// Desvanecimiento suave
+// ==================================================
+// DESVANECIMIENTO
+// ==================================================
+
 if (fading_out) {
 
     fade_alpha -= fade_speed;

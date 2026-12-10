@@ -1,4 +1,3 @@
-
 function player_update_melee() {
 
     attack_hitbox_active = false;
@@ -39,6 +38,10 @@ function player_update_melee() {
         return;
     }
 
+    // ==================================================
+    // DAÑO A ENEMIGOS NORMALES Y BOSS 1
+    // ==================================================
+
     var hit_list = ds_list_create();
 
     collision_rectangle_list(
@@ -53,8 +56,6 @@ function player_update_melee() {
         false
     );
 
-    // Daño a enemigos normales y al jefe si pertenece
-    // a par_enemy.
     for (var i = 0; i < ds_list_size(hit_list); i++) {
 
         var enemy = ds_list_find_value(hit_list, i);
@@ -123,9 +124,11 @@ function player_update_melee() {
 
     ds_list_destroy(hit_list);
 
-    // Comprobar también al jefe directamente, por si no
-    // pertenece a par_enemy.
-    var boss = collision_rectangle(
+    // ==================================================
+    // DAÑO DIRECTO AL BOSS 1
+    // ==================================================
+
+    var boss1 = collision_rectangle(
         attack_hitbox_left,
         attack_hitbox_top,
         attack_hitbox_right,
@@ -135,31 +138,76 @@ function player_update_melee() {
         true
     );
 
-    if (boss != noone) {
+    if (boss1 != noone) {
 
         if (
-            boss.hp > 0
-            && boss.last_player_attack != attack_sequence
+            boss1.hp > 0
+            && boss1.last_player_attack != attack_sequence
         ) {
 
-            boss.last_player_attack = attack_sequence;
-            boss.recibir_dano(attack_damage);
+            boss1.last_player_attack = attack_sequence;
+            boss1.recibir_dano(attack_damage);
 
-            var boss_impact_x = clamp(
-                boss.x,
+            var impact_x = clamp(
+                boss1.x,
                 attack_hitbox_left,
                 attack_hitbox_right
             );
 
-            var boss_impact_y = clamp(
-                boss.y - 24,
+            var impact_y = clamp(
+                boss1.y - 24,
                 attack_hitbox_top,
                 attack_hitbox_bottom
             );
 
             instance_create_depth(
-                boss_impact_x,
-                boss_impact_y,
+                impact_x,
+                impact_y,
+                depth - 1,
+                obj_melee_impact
+            );
+        }
+    }
+
+    // ==================================================
+    // DAÑO DIRECTO AL BOSS 2
+    // ==================================================
+
+    var boss2 = collision_rectangle(
+        attack_hitbox_left,
+        attack_hitbox_top,
+        attack_hitbox_right,
+        attack_hitbox_bottom,
+        obj_boss_2,
+        false,
+        true
+    );
+
+    if (boss2 != noone) {
+
+        if (
+            boss2.hp > 0
+            && boss2.last_player_attack != attack_sequence
+        ) {
+
+            boss2.last_player_attack = attack_sequence;
+            boss2.recibir_dano(attack_damage);
+
+            var impact_x = clamp(
+                boss2.x,
+                attack_hitbox_left,
+                attack_hitbox_right
+            );
+
+            var impact_y = clamp(
+                boss2.y - 24,
+                attack_hitbox_top,
+                attack_hitbox_bottom
+            );
+
+            instance_create_depth(
+                impact_x,
+                impact_y,
                 depth - 1,
                 obj_melee_impact
             );
