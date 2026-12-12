@@ -2,7 +2,7 @@
   "$GMSprite":"v2",
   "%Name":"spr_boss2_idle2",
   "bboxMode":2,
-  "bbox_bottom":190,
+  "bbox_bottom":200,
   "bbox_left":60,
   "bbox_right":200,
   "bbox_top":0,

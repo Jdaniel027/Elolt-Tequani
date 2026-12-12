@@ -87,7 +87,7 @@ requested_attack = -1;
 // DASH
 // ==================================================
 
-dash_duration = 0.45;
+dash_duration = 0.65;
 dash_timer = 0;
 dash_speed = 11;
 

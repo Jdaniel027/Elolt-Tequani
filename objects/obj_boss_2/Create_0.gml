@@ -70,7 +70,7 @@ boss_movement_enabled = true;
 // ==================================================
 
 attack_counter = 0;
-attack_counter_max = 6;
+attack_counter_max = 5;
 
 attack_ready = false;
 

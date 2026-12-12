@@ -1,5 +1,57 @@
 
-/// STEP EVENT - obj_game_controller
+// ==================================================
+// STEP EVENT - obj_game_controller
+// ==================================================
+
+
+// ==================================================
+// PANTALLA DE CARGA
+// ==================================================
+
+if (room == rm_loading) {
+
+    loading_elapsed_frames++;
+
+    var _texture_count = array_length(loading_textures);
+
+    if (loading_texture_index < _texture_count) {
+
+        // Precargar una página por Step para repartir el trabajo.
+        var _texture_page = loading_textures[loading_texture_index];
+
+        texture_prefetch(_texture_page);
+
+        loading_texture_index++;
+
+        show_debug_message(
+            "PRECARGA: "
+            + string(loading_texture_index)
+            + " / "
+            + string(_texture_count)
+        );
+    }
+    else {
+
+        loading_complete = true;
+    }
+
+
+    // Esperar al menos un segundo antes de mostrar el menú.
+    if (
+        loading_complete
+        && loading_elapsed_frames >= loading_min_frames
+        && !loading_finished_once
+    ) {
+
+        loading_finished_once = true;
+
+        show_debug_message("PRECARGA COMPLETADA.");
+
+        room_goto(rm_menu);
+    }
+
+    exit;
+}
 
 
 // ==================================================
@@ -52,7 +104,6 @@ if (room != rm_menu) {
             pause_state = 1;
             pause_selection = 0;
 
-            // Detener todas las instancias excepto este controlador.
             instance_deactivate_all(true);
 
             pause_instances_deactivated = true;
@@ -68,7 +119,6 @@ if (room != rm_menu) {
 
     if (pause_state == 1) {
 
-        // ESC vuelve al juego.
         if (_escape || _back) {
 
             if (pause_instances_deactivated) {
@@ -82,7 +132,8 @@ if (room != rm_menu) {
         }
 
 
-        // Navegacion con teclado.
+        // NAVEGACION CON TECLADO
+
         if (_up) {
 
             pause_selection--;
@@ -102,7 +153,8 @@ if (room != rm_menu) {
         }
 
 
-        // Detectar mouse sobre los botones.
+        // DETECTAR MOUSE SOBRE LOS BOTONES
+
         for (var i = 0; i < 4; i++) {
 
             var _button_y = pause_button_y[i];
@@ -118,7 +170,8 @@ if (room != rm_menu) {
         }
 
 
-        // Confirmar seleccion.
+        // CONFIRMAR SELECCION
+
         var _activate = _confirm || _mouse_click;
 
         if (_activate) {
@@ -148,14 +201,12 @@ if (room != rm_menu) {
                     pause_instances_deactivated = false;
                     pause_state = 0;
 
-                    // Eliminar al jugador persistente.
                     if (instance_exists(obj_player)) {
                         with (obj_player) {
                             instance_destroy();
                         }
                     }
 
-                    // Iniciar una partida completamente nueva.
                     room_goto(rm_maizal);
 
                 break;
@@ -179,7 +230,6 @@ if (room != rm_menu) {
                     pause_instances_deactivated = false;
                     pause_state = 0;
 
-                    // Descartar al jugador y su progreso.
                     if (instance_exists(obj_player)) {
                         with (obj_player) {
                             instance_destroy();
@@ -202,7 +252,6 @@ if (room != rm_menu) {
 
     else if (pause_state == 2) {
 
-        // Regresar al menu de pausa.
         if (_escape || _back || _confirm) {
 
             pause_state = 1;
@@ -212,7 +261,6 @@ if (room != rm_menu) {
         }
 
 
-        // Detectar el boton para regresar.
         var _back_y = 600;
 
         if (
@@ -232,93 +280,6 @@ if (room != rm_menu) {
         }
 
         exit;
-    }
-
-
-    // ==================================================
-    // PRECARGA PROGRESIVA DE TEXTURAS
-    // ==================================================
-
-    if (prefetch_delay > 0) {
-        prefetch_delay--;
-        exit;
-    }
-
-
-    // Precargar el fondo de rm_maizal desde el menú.
-    if (!prefetch_frente && sprite_frente != -1) {
-
-        var _result_frente = sprite_prefetch(sprite_frente);
-
-        show_debug_message(
-            "PRECARGA Frente: " + string(_result_frente)
-        );
-
-        prefetch_frente = true;
-    }
-
-
-    // Precargar el fondo del primer jefe durante rm_maizal.
-    if (room == rm_maizal && !prefetch_jefe_1) {
-
-        if (sprite_frente_jefe_1 != -1) {
-
-            var _result_jefe_1 = sprite_prefetch(sprite_frente_jefe_1);
-
-            show_debug_message(
-                "PRECARGA Frente_jefe_1: " + string(_result_jefe_1)
-            );
-
-            prefetch_jefe_1 = true;
-        }
-    }
-
-
-    // Precargar el fondo del segundo jefe durante rm_jefe_1.
-    if (room == rm_jefe_1 && !prefetch_jefe_2) {
-
-        if (sprite_frente_jefe_2 != -1) {
-
-            var _result_jefe_2 = sprite_prefetch(sprite_frente_jefe_2);
-
-            show_debug_message(
-                "PRECARGA Frente_jefe_2: " + string(_result_jefe_2)
-            );
-
-            prefetch_jefe_2 = true;
-        }
-    }
-
-
-    // Precargar el fondo del tercer jefe durante rm_jefe_2.
-    if (room == rm_jefe_2 && !prefetch_jefe_3) {
-
-        if (sprite_frente_jefe_3 != -1) {
-
-            var _result_jefe_3 = sprite_prefetch(sprite_frente_jefe_3);
-
-            show_debug_message(
-                "PRECARGA Frente_jefe_3: " + string(_result_jefe_3)
-            );
-
-            prefetch_jefe_3 = true;
-        }
-    }
-
-
-    // Precargar el fondo del cuarto jefe durante rm_jefe_3.
-    if (room == rm_jefe_3 && !prefetch_jefe_4) {
-
-        if (sprite_frente_jefe_4 != -1) {
-
-            var _result_jefe_4 = sprite_prefetch(sprite_frente_jefe_4);
-
-            show_debug_message(
-                "PRECARGA Frente_jefe_4: " + string(_result_jefe_4)
-            );
-
-            prefetch_jefe_4 = true;
-        }
     }
 
     exit;
@@ -356,7 +317,8 @@ var _mouse_click = mouse_check_button_pressed(mb_left);
 
 if (menu_screen == 0) {
 
-    // Navegacion con teclado.
+    // NAVEGACION CON TECLADO
+
     if (_up) {
 
         menu_selection--;
@@ -376,7 +338,8 @@ if (menu_screen == 0) {
     }
 
 
-    // Cambio de dificultad.
+    // CAMBIO DE DIFICULTAD
+
     if (menu_selection == 1) {
 
         if (_left) {
@@ -389,7 +352,8 @@ if (menu_screen == 0) {
     }
 
 
-    // Detectar mouse sobre botones.
+    // DETECTAR MOUSE SOBRE BOTONES
+
     for (var i = 0; i < 4; i++) {
 
         var _button_y = menu_button_y[i];
@@ -405,7 +369,8 @@ if (menu_screen == 0) {
     }
 
 
-    // Confirmar con mouse o teclado.
+    // CONFIRMAR CON MOUSE O TECLADO
+
     var _activate = _confirm || _mouse_click;
 
     if (_activate) {
@@ -471,7 +436,8 @@ if (menu_screen == 0) {
 
 else if (menu_screen == 1) {
 
-    // Volver con ESC o retroceso.
+    // VOLVER CON ESC O RETROCESO
+
     if (
         keyboard_check_pressed(vk_escape)
         || keyboard_check_pressed(vk_backspace)
@@ -482,7 +448,8 @@ else if (menu_screen == 1) {
     }
 
 
-    // Boton para volver.
+    // BOTON PARA VOLVER
+
     var _back_y = 600;
 
     if (
@@ -502,7 +469,8 @@ else if (menu_screen == 1) {
     }
 
 
-    // Volver con Enter o Espacio.
+    // VOLVER CON ENTER O ESPACIO
+
     if (_confirm) {
 
         menu_screen = 0;

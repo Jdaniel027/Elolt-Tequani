@@ -58,7 +58,7 @@ attacking = false;
 // -1 = izquierda, 0 = arriba, 1 = derecha
 attack_direction = 0;
 
-attack_damage = 40;
+attack_damage = 3;
 attack_sequence = 0;
 
 attack_hitbox_active = false;
@@ -126,7 +126,7 @@ dash_direction = 1;
 
 dash_speed = 10;
 dash_timer = 0;
-dash_duration = 10;
+dash_duration = 14;
 
 dash_cooldown = 0;
 dash_cooldown_max = 30;

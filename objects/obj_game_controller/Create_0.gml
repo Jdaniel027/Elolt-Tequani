@@ -1,5 +1,5 @@
 
- // ==================================================
+// ==================================================
 // EVITAR CONTROLADORES DUPLICADOS
 // ==================================================
 
@@ -60,10 +60,8 @@ menu_selection = 0;
 
 pause_state = 0;
 
-// Boton seleccionado.
 pause_selection = 0;
 
-// Controlar desactivacion de instancias.
 pause_instances_deactivated = false;
 
 
@@ -110,25 +108,32 @@ pause_button_y = [
 
 
 // ==================================================
-// SISTEMA DE PRECARGA DE TEXTURAS
+// SISTEMA DE PRECARGA
 // ==================================================
 
-prefetch_frente = false;
-prefetch_jefe_1 = false;
-prefetch_jefe_2 = false;
-prefetch_jefe_3 = false;
-prefetch_jefe_4 = false;
+// Obtener todas las páginas de textura del grupo Default.
+
+loading_textures = texturegroup_get_textures("Default");
+
+loading_texture_index = 0;
+
+loading_complete = false;
+
+// Tiempo mínimo para que la pantalla sea visible.
+loading_min_frames = 60;
+
+loading_elapsed_frames = 0;
+
+// Evitar iniciar otra precarga al regresar al menú.
+loading_finished_once = false;
 
 
-// Obtener indices de los recursos.
+// ==================================================
+// DIAGNOSTICO
+// ==================================================
 
-sprite_frente = asset_get_index("Frente");
-sprite_frente_jefe_1 = asset_get_index("Frente_jefe_1");
-sprite_frente_jefe_2 = asset_get_index("Frente_jefe_2");
-sprite_frente_jefe_3 = asset_get_index("Frente_jefe_3");
-sprite_frente_jefe_4 = asset_get_index("Frente_jefe_4");
-
-
-// Esperar antes de comenzar la precarga.
-
-prefetch_delay = 30;
+show_debug_message(
+    "PRECARGA: "
+    + string(array_length(loading_textures))
+    + " paginas de textura encontradas en Default."
+);

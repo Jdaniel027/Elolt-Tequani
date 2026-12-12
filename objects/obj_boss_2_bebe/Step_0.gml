@@ -15,6 +15,10 @@ if (!variable_instance_exists(id, "last_boss_x")) {
     last_boss_x = boss_id.x;
 }
 
+if (!variable_instance_exists(id, "dialogue_sleeping")) {
+    dialogue_sleeping = false;
+}
+
 var boss_delta_x = boss_id.x - last_boss_x;
 last_boss_x = boss_id.x;
 
@@ -150,6 +154,110 @@ if (boss_id.is_dead || boss_id.boss_state == boss_id.BOSS_DEATH) {
 
 
 // ==================================================
+// DIÁLOGO DEL DIOS
+// ==================================================
+
+var boss_dialogue_active = false;
+var boss_pause_active = false;
+
+if (variable_instance_exists(boss_id, "dialogue_active")) {
+    boss_dialogue_active = boss_id.dialogue_active;
+}
+
+if (variable_instance_exists(boss_id, "post_dialogue_pause")) {
+    boss_pause_active = boss_id.post_dialogue_pause > 0;
+}
+
+
+if (boss_dialogue_active || boss_pause_active) {
+
+    dialogue_sleeping = true;
+
+    movement_enabled = false;
+    attack_enabled = false;
+    contact_enabled = false;
+
+    velocity_x = 0;
+    velocity_y = 0;
+
+    patrol_velocity_x = 0;
+    patrol_velocity_y = 0;
+
+    baby_state = BABY_SLEEP;
+
+    sprite_index = sprite_sleep;
+    image_index = 0;
+    image_speed = 0;
+
+    depth = -1000000;
+
+    exit;
+}
+
+
+
+// ==================================================
+// DESPERTAR DESPUÉS DEL DIÁLOGO
+// ==================================================
+
+if (dialogue_sleeping) {
+
+    dialogue_sleeping = false;
+
+    movement_enabled = true;
+    attack_enabled = true;
+    contact_enabled = true;
+
+    velocity_x = 0;
+    velocity_y = 0;
+
+    patrol_velocity_x = 0;
+    patrol_velocity_y = 0;
+
+    // Guardar la posición relativa actual.
+    var wake_relative_x = x - boss_id.x;
+    var wake_relative_y = y - (
+        boss_id.y + base_y_offset
+    );
+
+    // Sincronizar la patrulla sin mover al bebé.
+    patrol_horizontal_progress = clamp(
+        (wake_relative_x + patrol_distance)
+        / (patrol_distance * 2),
+        0,
+        1
+    );
+
+    patrol_horizontal_initialized = true;
+
+    if (wake_relative_x <= -patrol_distance) {
+        patrol_direction = 1;
+    }
+    else if (wake_relative_x >= patrol_distance) {
+        patrol_direction = -1;
+    }
+
+    if (wake_relative_y <= -patrol_height_range) {
+        patrol_vertical_direction = 1;
+    }
+    else if (wake_relative_y >= patrol_height_range) {
+        patrol_vertical_direction = -1;
+    }
+
+    baby_state = BABY_WAKE;
+
+    sprite_index = sprite_wake;
+    image_index = 0;
+    image_speed = 1;
+
+    depth = -1000000;
+
+    exit;
+}
+
+
+
+// ==================================================
 // CONTROL GENERAL
 // ==================================================
 
@@ -158,11 +266,21 @@ if (!movement_enabled) {
 }
 
 
+
+
+
 // ==================================================
 // ESTADO WAKE
 // ==================================================
 
 if (baby_state == BABY_WAKE) {
+
+    // Mantener al bebé quieto durante el despertar.
+    velocity_x = 0;
+    velocity_y = 0;
+
+    patrol_velocity_x = 0;
+    patrol_velocity_y = 0;
 
     if (image_index >= image_number - 1) {
 
@@ -173,16 +291,77 @@ if (baby_state == BABY_WAKE) {
         image_index = 0;
         image_speed = 1;
 
-        velocity_x = 0;
-        velocity_y = 0;
+        // ------------------------------------------
+        // SINCRONIZAR PATRULLA HORIZONTAL
+        // ------------------------------------------
 
-        patrol_velocity_x = 0;
-        patrol_velocity_y = 0;
+        var current_relative_x = x - boss_id.x;
 
-        patrol_direction = -1;
-        patrol_vertical_direction = 1;
+        var normalized_x = clamp(
+            (current_relative_x + patrol_distance)
+            / (patrol_distance * 2),
+            0,
+            1
+        );
+
+        // Invertir la función de suavizado mediante
+        // búsqueda binaria para conservar la posición.
+        var low_progress = 0;
+        var high_progress = 1;
+
+        for (var i = 0; i < 20; i++) {
+
+            var middle_progress = (
+                low_progress + high_progress
+            ) * 0.5;
+
+            var smooth_progress = middle_progress
+                * middle_progress
+                * (3 - 2 * middle_progress);
+
+            if (smooth_progress < normalized_x) {
+                low_progress = middle_progress;
+            }
+            else {
+                high_progress = middle_progress;
+            }
+        }
+
+        patrol_horizontal_progress = (
+            low_progress + high_progress
+        ) * 0.5;
+
+        patrol_horizontal_initialized = true;
+
+        // ------------------------------------------
+        // DIRECCIÓN HORIZONTAL
+        // ------------------------------------------
+
+        if (current_relative_x <= -patrol_distance) {
+            patrol_direction = 1;
+        }
+        else if (current_relative_x >= patrol_distance) {
+            patrol_direction = -1;
+        }
+
+        // ------------------------------------------
+        // SINCRONIZAR ALTURA
+        // ------------------------------------------
+
+        var current_relative_y = y - (
+            boss_id.y + base_y_offset
+        );
+
+        if (current_relative_y <= -patrol_height_range) {
+            patrol_vertical_direction = 1;
+        }
+        else if (current_relative_y >= patrol_height_range) {
+            patrol_vertical_direction = -1;
+        }
     }
 }
+
+
 
 
 // ==================================================
