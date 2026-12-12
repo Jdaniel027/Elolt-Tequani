@@ -1,8 +1,5 @@
 
-// ==================================================
-// STEP - OBJ_ABILITY_MESSAGE
-// ==================================================
-
+/// STEP - OBJ_ABILITY_MESSAGE
 
 // ==================================================
 // CONTROL DE APERTURA
@@ -46,9 +43,7 @@ if (message_mode == 0) {
 
 else if (message_mode == 1) {
 
-    // ----------------------------------------------
     // ACTUALIZAR ESCRITURA PROGRESIVA
-    // ----------------------------------------------
 
     dialogue_typing_timer += delta_time / 1000000;
 
@@ -61,9 +56,7 @@ else if (message_mode == 1) {
     );
 
 
-    // ----------------------------------------------
     // DETECTAR CONTINUAR
-    // ----------------------------------------------
 
     var continue_pressed = (
         keyboard_check_pressed(vk_enter)
@@ -74,10 +67,7 @@ else if (message_mode == 1) {
 
         var total_characters = string_length(message_text);
 
-
-        // ------------------------------------------
         // SI TODAVÍA SE ESCRIBE, MOSTRAR TODO
-        // ------------------------------------------
 
         if (dialogue_visible_characters < total_characters) {
 
@@ -87,16 +77,12 @@ else if (message_mode == 1) {
                 total_characters * dialogue_typing_interval;
         }
 
-
-        // ------------------------------------------
         // TEXTO COMPLETO: SIGUIENTE PÁGINA
-        // ------------------------------------------
 
         else {
 
             dialogue_page_index++;
 
-            // Todavía quedan páginas.
             if (dialogue_page_index < array_length(dialogue_pages)) {
 
                 message_text =
@@ -106,23 +92,29 @@ else if (message_mode == 1) {
                 dialogue_typing_timer = 0;
             }
 
-
-            // --------------------------------------
             // TERMINAR DIÁLOGO
-            // --------------------------------------
 
             else {
 
-                // ----------------------------------
-                // MARCAR PRESENTACIÓN COMO VISTA
-                // ----------------------------------
+                // MARCAR LA PRESENTACIÓN CORRESPONDIENTE
 
                 if (
                     player_owner != noone
                     && instance_exists(player_owner)
                 ) {
 
-                    player_owner.boss1_intro_seen = true;
+                    if (
+                        boss_owner != noone
+                        && instance_exists(boss_owner)
+                    ) {
+
+                        if (boss_owner.object_index == obj_boss_1) {
+                            player_owner.boss1_intro_seen = true;
+                        }
+                        else if (boss_owner.object_index == obj_boss_2) {
+                            player_owner.boss2_intro_seen = true;
+                        }
+                    }
 
                     player_owner.ability_message_open = false;
                     player_owner.player_locked = false;
@@ -133,9 +125,7 @@ else if (message_mode == 1) {
                 }
 
 
-                // ----------------------------------
                 // PERMITIR QUE EL JEFE COMIENCE
-                // ----------------------------------
 
                 if (
                     boss_owner != noone
@@ -143,9 +133,7 @@ else if (message_mode == 1) {
                 ) {
 
                     boss_owner.dialogue_active = false;
-
-                    // Pausa antes de reanudar el combate.
-                    boss_owner.post_dialogue_pause = 0.0;
+                    boss_owner.post_dialogue_pause = 0.5;
 
                     boss_owner.attack_counter = 0;
                     boss_owner.attack_ready = false;
@@ -154,7 +142,6 @@ else if (message_mode == 1) {
                         "DIÁLOGO: Presentación terminada"
                     );
                 }
-
 
                 instance_destroy();
                 exit;

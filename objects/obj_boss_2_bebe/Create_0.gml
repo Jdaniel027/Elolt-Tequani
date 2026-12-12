@@ -156,3 +156,10 @@ image_yscale = 1;
 show_debug_message("BOSS 2 BEBE: Create inicializado.");
 // PROFUNDIDAD: EL BEBÉ SIEMPRE DELANTE
 depth = 1;
+
+// ==================================================
+// REGRESO FINAL POR MUERTE DEL DIOS
+// ==================================================
+
+death_returning = false;
+death_return_complete = false;

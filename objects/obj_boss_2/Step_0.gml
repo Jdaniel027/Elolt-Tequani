@@ -13,6 +13,108 @@ var elapsed_seconds = delta_time / 1000000;
 
 
 // ==================================================
+// DIÁLOGO INICIAL
+// ==================================================
+
+if (dialogue_active) {
+
+    if (!dialogue_started) {
+
+        var dialogue_player = instance_find(obj_player, 0);
+
+        if (dialogue_player != noone) {
+
+            dialogue_player.ability_message_open = true;
+            dialogue_player.player_locked = true;
+
+            dialogue_player.move = 0;
+            dialogue_player.vertical_speed = 0;
+
+            dialogue_player.dash_active = false;
+            dialogue_player.dash_timer = 0;
+
+            dialogue_player.attacking = false;
+            dialogue_player.casting_fireball = false;
+            dialogue_player.throwing_grenade = false;
+
+            dialogue_player.attack_hitbox_active = false;
+
+            var dialogue_message = instance_create_depth(
+                0,
+                0,
+                -100000,
+                obj_ability_message
+            );
+
+            if (dialogue_message != noone) {
+
+                dialogue_message.player_owner = dialogue_player;
+
+                dialogue_message.configure_boss_dialogue(
+                    dialogue_pages,
+                    id
+                );
+
+                dialogue_started = true;
+
+                show_debug_message("JEFE 2: Diálogo iniciado");
+            }
+            else {
+
+                dialogue_player.ability_message_open = false;
+                dialogue_player.player_locked = false;
+
+                dialogue_active = false;
+
+                show_debug_message(
+                    "ERROR: No se pudo crear el diálogo del jefe 2"
+                );
+            }
+        }
+    }
+
+    boss_state = BOSS_IDLE;
+
+    if (phase2_active) {
+        sprite_index = sprite_idle_phase2;
+    }
+    else {
+        sprite_index = sprite_idle_phase1;
+    }
+
+    image_speed = 1;
+
+    exit;
+}
+
+
+// ==================================================
+// PAUSA DESPUÉS DEL DIÁLOGO
+// ==================================================
+
+if (post_dialogue_pause > 0) {
+
+    post_dialogue_pause -= elapsed_seconds;
+
+    boss_state = BOSS_IDLE;
+
+    if (phase2_active) {
+        sprite_index = sprite_idle_phase2;
+    }
+    else {
+        sprite_index = sprite_idle_phase1;
+    }
+
+    image_speed = 1;
+
+    attack_counter = 0;
+    attack_ready = false;
+
+    exit;
+}
+
+
+// ==================================================
 // REFERENCIA AL BEBÉ
 // ==================================================
 
@@ -30,13 +132,10 @@ if (
     && (pending_death || hp <= 0)
     && boss_state != BOSS_ATTACK
 ) {
+
     pending_death = true;
 
     boss_state = BOSS_DEATH;
-
-    sprite_index = sprite_death;
-    image_index = 0;
-    image_speed = 1;
 
     attack_in_progress = false;
     attack_preparation_timer = 0;
@@ -88,7 +187,11 @@ if (
 // CONTROL DE FASE 2
 // ==================================================
 
-if (hp <= phase2_threshold && !phase2_active) {
+if (
+    boss_state != BOSS_DEATH
+    && hp <= phase2_threshold
+    && !phase2_active
+) {
 
     phase2_active = true;
     phase_change_pending = true;
@@ -98,9 +201,6 @@ if (hp <= phase2_threshold && !phase2_active) {
 // ==================================================
 // CONTADOR DE ATAQUES
 // ==================================================
-
-// El contador también avanza mientras recibe daño.
-// No avanza durante la ejecución de un ataque.
 
 if (
     (
@@ -127,8 +227,7 @@ if (
 
 if (boss_state == BOSS_IDLE) {
 
-    // CAMBIAR A LA ANIMACIÓN DE FASE 2
-    // SOLO CUANDO TERMINE LA ANIMACIÓN ACTUAL.
+    // CAMBIO A FASE 2
 
     if (
         phase_change_pending
@@ -146,16 +245,17 @@ if (boss_state == BOSS_IDLE) {
 
     // INICIAR ATAQUE
 
-    if (attack_ready && !attack_in_progress) {
+    if (
+        attack_ready
+        && !attack_in_progress
+        && instance_exists(baby_id)
+        && baby_id.baby_state == baby_id.BABY_ROAM
+    ) {
+
+        // ELEGIR ATAQUE ALEATORIO.
+        // SE PERMITE REPETIR EL ATAQUE ANTERIOR.
 
         var new_attack = irandom(1);
-
-        // EVITAR REPETIR EL ATAQUE ANTERIOR
-
-        if (new_attack == last_attack) {
-
-            new_attack = 1 - new_attack;
-        }
 
         current_attack = new_attack;
         last_attack = current_attack;
@@ -165,7 +265,6 @@ if (boss_state == BOSS_IDLE) {
         attack_elapsed = 0;
 
         pending_hurt = false;
-        pending_death = false;
 
         attack_counter = 0;
         attack_ready = false;
@@ -174,7 +273,8 @@ if (boss_state == BOSS_IDLE) {
 
         attack_preparation_timer = attack_preparation_duration;
 
-        // INICIAR ANIMACIÓN DEL DIOS
+
+        // ANIMACIÓN DEL DIOS
 
         boss_state = BOSS_ATTACK;
 
@@ -186,22 +286,22 @@ if (boss_state == BOSS_IDLE) {
 
         // PREPARAR AL BEBÉ
 
-        if (instance_exists(baby_id)) {
+        baby_id.requested_attack = current_attack;
 
-            baby_id.requested_attack = current_attack;
+        baby_id.preparation_timer = 0;
 
-            baby_id.preparation_timer = 0;
+        baby_id.baby_state = baby_id.BABY_PREPARE;
 
-            baby_id.baby_state = baby_id.BABY_PREPARE;
+        baby_id.sprite_index = baby_id.sprite_prepare;
 
-            baby_id.sprite_index = baby_id.sprite_prepare;
+        baby_id.image_index = 0;
+        baby_id.image_speed = 1;
 
-            baby_id.image_index = 0;
-            baby_id.image_speed = 1;
+        baby_id.velocity_x = 0;
+        baby_id.velocity_y = 0;
 
-            baby_id.velocity_x = 0;
-            baby_id.velocity_y = 0;
-        }
+        baby_id.patrol_velocity_x = 0;
+        baby_id.patrol_velocity_y = 0;
     }
 }
 
@@ -231,6 +331,7 @@ else if (boss_state == BOSS_ATTACK) {
 
                 var target_player = instance_find(obj_player, 0);
 
+
                 // ATAQUE 0 = DASH
 
                 if (current_attack == 0) {
@@ -247,6 +348,7 @@ else if (boss_state == BOSS_ATTACK) {
                     }
 
                     baby_id.dash_timer = 0;
+
                     baby_id.dash_start_x = baby_id.x;
                     baby_id.dash_start_y = baby_id.y;
 
@@ -257,6 +359,7 @@ else if (boss_state == BOSS_ATTACK) {
                     baby_id.image_index = 0;
                     baby_id.image_speed = 1;
                 }
+
 
                 // ATAQUE 1 = PERSECUCIÓN
 
@@ -284,7 +387,6 @@ else if (boss_state == BOSS_ATTACK) {
     // ----------------------------------------------
 
     if (pending_hurt && attack_elapsed > hurt_window) {
-
         pending_hurt = false;
     }
 
@@ -301,12 +403,8 @@ else if (boss_state == BOSS_ATTACK) {
 
             boss_state = BOSS_DEATH;
 
-            sprite_index = sprite_death;
-
-            image_index = 0;
-            image_speed = 1;
-
             attack_in_progress = false;
+            attack_preparation_timer = 0;
         }
 
         else {
@@ -316,8 +414,8 @@ else if (boss_state == BOSS_ATTACK) {
             attack_counter = 0;
             attack_ready = false;
 
-            // SI RECIBIÓ DAÑO DURANTE LA VENTANA,
-            // REPRODUCIR ANIMACIÓN DE HERIDA.
+
+            // ANIMACIÓN DE DAÑO
 
             if (pending_hurt) {
 
@@ -330,6 +428,8 @@ else if (boss_state == BOSS_ATTACK) {
 
                 pending_hurt = false;
             }
+
+            // REGRESAR A IDLE
 
             else {
 
@@ -359,11 +459,6 @@ else if (boss_state == BOSS_HURT) {
     if (hp <= 0 || pending_death) {
 
         boss_state = BOSS_DEATH;
-
-        sprite_index = sprite_death;
-
-        image_index = 0;
-        image_speed = 1;
     }
 
     else if (image_index >= image_number - 1) {
@@ -380,10 +475,7 @@ else if (boss_state == BOSS_HURT) {
         image_index = 0;
         image_speed = 1;
 
-        // IMPORTANTE:
         // No reiniciar attack_counter ni attack_ready.
-        // Si el contador llegó al límite durante HURT,
-        // el jefe comenzará su ataque al regresar a IDLE.
     }
 }
 
@@ -392,35 +484,68 @@ else if (boss_state == BOSS_HURT) {
 // ESTADO DEATH
 // ==================================================
 
-else if (boss_state == BOSS_DEATH) {
+if (boss_state == BOSS_DEATH) {
 
-    // EL BEBÉ DEJA DE ATACAR Y SE DUERME.
+    // ----------------------------------------------
+    // INICIAR ANIMACIÓN DE MUERTE UNA SOLA VEZ
+    // ----------------------------------------------
 
-    if (instance_exists(baby_id)) {
+    if (!death_animation_started) {
 
-        baby_id.movement_enabled = false;
-        baby_id.attack_enabled = false;
+        death_animation_started = true;
 
-        baby_id.contact_enabled = false;
+        sprite_index = sprite_death;
 
-        baby_id.velocity_x = 0;
-        baby_id.velocity_y = 0;
+        image_index = 0;
+        image_speed = 1;
 
-        baby_id.baby_state = baby_id.BABY_SLEEP;
+        attack_in_progress = false;
+        attack_preparation_timer = 0;
 
-        baby_id.sprite_index = baby_id.sprite_base;
+        attack_ready = false;
 
-        baby_id.image_index = 0;
-        baby_id.image_speed = 0;
+        boss_movement_enabled = false;
     }
 
 
-    // ESPERAR A QUE TERMINE LA ANIMACIÓN
+    // ----------------------------------------------
+    // PREPARAR REGRESO FINAL DEL BEBÉ
+    // ----------------------------------------------
+
+    if (instance_exists(baby_id)) {
+
+        if (!variable_instance_exists(baby_id, "death_returning")) {
+            baby_id.death_returning = false;
+        }
+
+        if (!variable_instance_exists(baby_id, "death_return_complete")) {
+            baby_id.death_return_complete = false;
+        }
+
+        if (!baby_id.death_return_complete) {
+
+            baby_id.death_returning = true;
+
+            baby_id.movement_enabled = true;
+            baby_id.attack_enabled = false;
+            baby_id.contact_enabled = false;
+
+            baby_id.velocity_x = 0;
+            baby_id.velocity_y = 0;
+
+            baby_id.patrol_velocity_x = 0;
+            baby_id.patrol_velocity_y = 0;
+        }
+    }
+
+
+    // ----------------------------------------------
+    // TERMINAR ANIMACIÓN DE MUERTE
+    // ----------------------------------------------
 
     if (image_index >= image_number - 1) {
 
         image_index = image_number - 1;
-
         image_speed = 0;
 
         is_dead = true;
@@ -438,7 +563,6 @@ else if (boss_state == BOSS_DEATH) {
             );
 
             if (reward != noone) {
-
                 reward.reward_type = reward_type;
             }
 

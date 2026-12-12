@@ -1,4 +1,5 @@
 
+
 // ==================================================
 // VARIABLES DE MOVIMIENTO
 // ==================================================
@@ -57,7 +58,7 @@ attacking = false;
 // -1 = izquierda, 0 = arriba, 1 = derecha
 attack_direction = 0;
 
-attack_damage = 3;
+attack_damage = 40;
 attack_sequence = 0;
 
 attack_hitbox_active = false;
@@ -155,6 +156,7 @@ debug_counter = 0;
 // ==================================================
 // Presentaciones de jefes ya vistas.
 boss1_intro_seen = false;
+boss2_intro_seen = false;
 persistent = true;
 
 

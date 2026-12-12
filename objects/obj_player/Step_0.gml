@@ -106,23 +106,41 @@ else if (!player_locked) {
     }
 
     // Cambiar de room al llegar al extremo derecho.
-    if (bbox_right >= room_width - 10) {
+    // ==================================================
+// CAMBIAR DE ROOM AL LLEGAR AL EXTREMO DERECHO
+// ==================================================
 
-        if (room == rm_maizal) {
-            room_goto(rm_jefe_1);
-        }
-        else if (room == rm_jefe_1) {
-            room_goto(rm_jefe_2);
-        }
-        else if (room == rm_jefe_2) {
-            room_goto(rm_jefe_3);
-        }
-        else if (room == rm_jefe_3) {
-            room_goto(rm_jefe_4);
-        }
+if (bbox_right >= room_width - 10) {
 
-        exit;
+    // BLOQUEAR SALIDA DE RM_JEFE_2
+    // El jugador debe derrotar al jefe antes de continuar.
+    if (room == rm_jefe_2) {
+
+        var boss2 = instance_find(obj_boss_2, 0);
+
+        // Si el jefe no existe o todavía no ha terminado su muerte,
+        // no permitir avanzar.
+        if (boss2 == noone || !boss2.is_dead) {
+            x = room_width - 10 - (bbox_right - x);
+            exit;
+        }
     }
+
+    if (room == rm_maizal) {
+        room_goto(rm_jefe_1);
+    }
+    else if (room == rm_jefe_1) {
+        room_goto(rm_jefe_2);
+    }
+    else if (room == rm_jefe_2) {
+        room_goto(rm_jefe_3);
+    }
+    else if (room == rm_jefe_3) {
+        room_goto(rm_jefe_4);
+    }
+
+    exit;
+}
 }
 
 

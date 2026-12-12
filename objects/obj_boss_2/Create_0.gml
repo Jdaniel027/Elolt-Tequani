@@ -2,12 +2,18 @@
 /// CREATE - OBJ_BOSS_2
 
 // ==================================================
-// VIDA Y ESTADO
+// VIDA
 // ==================================================
 
 max_hp = 100;
 hp = max_hp;
+
 is_dead = false;
+
+
+// ==================================================
+// ESTADOS
+// ==================================================
 
 BOSS_IDLE = 0;
 BOSS_ATTACK = 1;
@@ -16,62 +22,6 @@ BOSS_DEATH = 3;
 
 boss_state = BOSS_IDLE;
 
-// ==================================================
-// CONTROL DE DAÑO DEL JUGADOR
-// ==================================================
-
-last_player_attack = -1;
-
-recibir_dano = function(_cantidad)
-{
-    if (is_dead || hp <= 0) {
-        return;
-    }
-
-    hp -= _cantidad;
-    hp = max(0, hp);
-
-    // LA MUERTE TIENE PRIORIDAD
-    if (hp <= 0) {
-
-        pending_death = true;
-
-        if (boss_state != BOSS_ATTACK) {
-
-            boss_state = BOSS_DEATH;
-
-            sprite_index = sprite_death;
-            image_index = 0;
-            image_speed = 1;
-        }
-
-        return;
-    }
-
-    // RECIBIR DAÑO DURANTE ATTACK
-    if (boss_state == BOSS_ATTACK) {
-
-        attack_elapsed = 0;
-        pending_hurt = true;
-
-        return;
-    }
-
-    // NO REINICIAR HURT
-    if (boss_state == BOSS_HURT) {
-        return;
-    }
-
-    // RECIBIR DAÑO DURANTE IDLE
-    if (boss_state == BOSS_IDLE) {
-
-        boss_state = BOSS_HURT;
-
-        sprite_index = sprite_hurt;
-        image_index = 0;
-        image_speed = 1;
-    }
-};
 
 // ==================================================
 // SPRITES
@@ -94,10 +44,11 @@ image_speed = 1;
 
 
 // ==================================================
-// FASES DEL JEFE
+// FASE 2
 // ==================================================
 
 phase2_threshold = max_hp * 0.5;
+
 phase2_active = false;
 phase_change_pending = false;
 
@@ -110,6 +61,7 @@ boss_move_speed = 0.6;
 boss_direction = 1;
 
 boss_edge_margin = 600;
+
 boss_movement_enabled = true;
 
 
@@ -118,7 +70,8 @@ boss_movement_enabled = true;
 // ==================================================
 
 attack_counter = 0;
-attack_counter_max = 7;
+attack_counter_max = 6;
+
 attack_ready = false;
 
 current_attack = -1;
@@ -126,24 +79,19 @@ last_attack = -1;
 
 boss_attack_serial = 0;
 
-
-// ==================================================
-// PREPARACIÓN Y SINCRONIZACIÓN
-// ==================================================
-
 attack_in_progress = false;
+last_player_attack = -1;
+
 attack_preparation_duration = 0.9;
 attack_preparation_timer = 0;
 
-// Tiempo adicional entre la preparación
-// y el inicio del movimiento ofensivo.
 attack_execution_delay = 0;
 
 
 // ==================================================
-// DAÑO Y ANIMACIÓN DE HERIDA
+// CONTROL DE DAÑO
 // ==================================================
-last_player_attack = -1;
+
 pending_hurt = false;
 pending_death = false;
 
@@ -152,26 +100,26 @@ attack_elapsed = 0;
 
 
 // ==================================================
-// MUERTE Y RECOMPENSA
+// RECOMPENSA
 // ==================================================
 
-reward_type = 2; // 1 Dash, 2 Fireball, 3 Grenade
+reward_type = 2;
 reward_dropped = false;
 
 
 // ==================================================
-// ESCENARIO Y PROFUNDIDAD
+// ESCENARIO
 // ==================================================
 
 scenario_sprite = spr_boss2_escenario;
 
 scenario_offset_x = 0;
-scenario_offset_y = 200;
-
-scenario_scale_x = 2.7;
-scenario_scale_y = 2.7;
+scenario_offset_y = 210;
+scenario_scale_x = 2.5;
+scenario_scale_y = 2.5;
 
 depth = 600;
+
 
 
 // ==================================================
@@ -194,10 +142,131 @@ if (baby_id != noone) {
     baby_id.boss_id = id;
 }
 
+// CONTROL DE ANIMACIÓN DE MUERTE
+death_animation_started = false;
+
+// POSICIÓN FINAL DEL BEBÉ
+baby_death_offset_y = 100;
+baby_death_return_speed = 4;
 
 // ==================================================
-// DEPURACIÓN
+// POSICIÓN DEL BEBÉ AL MORIR EL DIOS
 // ==================================================
 
-show_debug_message("BOSS 2: Create inicializado.");
+baby_death_offset_y = 100;
+baby_death_return_speed = 4;
 
+// ==================================================
+// DIÁLOGO INICIAL
+// ==================================================
+
+dialogue_active = false;
+dialogue_started = false;
+
+post_dialogue_pause = 0.5;
+
+dialogue_pages = [
+    "..."
+];
+
+var intro_player = instance_find(obj_player, 0);
+
+if (intro_player != noone) {
+
+    if (!variable_instance_exists(
+        intro_player,
+        "boss2_intro_seen"
+    )) {
+        intro_player.boss2_intro_seen = false;
+    }
+
+    if (!intro_player.boss2_intro_seen) {
+        dialogue_active = true;
+    }
+}
+else {
+    dialogue_active = true;
+}
+
+
+// ==================================================
+// RECIBIR DAÑO
+// ==================================================
+
+recibir_dano = function(_cantidad) {
+
+    // No recibir daño durante el diálogo,
+    // después de morir o con la vida agotada.
+
+    if (is_dead || hp <= 0 || dialogue_active) {
+        return;
+    }
+
+    hp -= _cantidad;
+    hp = max(0, hp);
+
+
+    // ----------------------------------------------
+    // MUERTE
+    // ----------------------------------------------
+
+    if (hp <= 0) {
+
+        pending_death = true;
+
+        if (boss_state != BOSS_ATTACK) {
+
+            boss_state = BOSS_DEATH;
+
+            sprite_index = sprite_death;
+
+            image_index = 0;
+            image_speed = 1;
+
+            attack_in_progress = false;
+			last_player_attack = -1;
+            attack_preparation_timer = 0;
+            attack_ready = false;
+        }
+
+        return;
+    }
+
+
+    // ----------------------------------------------
+    // DAÑO DURANTE ATAQUE
+    // ----------------------------------------------
+
+    if (boss_state == BOSS_ATTACK) {
+
+        attack_elapsed = 0;
+
+        pending_hurt = true;
+
+        return;
+    }
+
+
+    // ----------------------------------------------
+    // EVITAR INTERRUMPIR ANIMACIÓN DE DAÑO
+    // ----------------------------------------------
+
+    if (boss_state == BOSS_HURT) {
+        return;
+    }
+
+
+    // ----------------------------------------------
+    // ANIMACIÓN DE DAÑO NORMAL
+    // ----------------------------------------------
+
+    if (boss_state == BOSS_IDLE) {
+
+        boss_state = BOSS_HURT;
+
+        sprite_index = sprite_hurt;
+
+        image_index = 0;
+        image_speed = 1;
+    }
+};
