@@ -1,4 +1,3 @@
-
 function player_receive_damage() {
 
     if (
@@ -53,6 +52,28 @@ function player_receive_damage() {
                     break;
                 }
             }
+        }
+    }
+
+
+    // ==========================================
+    // DETECTAR LENGUA DEL BOSS 3
+    // ==========================================
+
+    if (touching_source == noone) {
+
+        var boss3_tongue = instance_place(
+            x,
+            y,
+            obj_boss3_tongue
+        );
+
+        if (
+            boss3_tongue != noone
+            && boss3_tongue.damage_enabled
+        ) {
+
+            touching_source = boss3_tongue;
         }
     }
 

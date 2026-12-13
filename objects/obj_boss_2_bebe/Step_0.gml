@@ -817,3 +817,19 @@ if (
 // ==================================================
 
 depth = -1000000;
+
+// ==================================================
+// ORIENTACIÓN HACIA EL JUGADOR
+// ==================================================
+
+var _player_look = instance_find(obj_player, 0);
+
+if (_player_look != noone) {
+
+    if (_player_look.x < x) {
+        image_xscale = 1;
+    }
+    else if (_player_look.x > x) {
+        image_xscale = -1;
+    }
+}
