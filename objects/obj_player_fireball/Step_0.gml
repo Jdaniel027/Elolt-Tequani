@@ -1,7 +1,7 @@
 
-// ==================================================
-// CALCULAR SIGUIENTE POSICIÓN
-// ==================================================
+ // ==================================================
+ // CALCULAR SIGUIENTE POSICIÓN
+ // ==================================================
 
 var next_x = x + move_speed * move_direction;
 
@@ -73,7 +73,7 @@ if (enemy != noone) {
 
 
 // ==================================================
-// COLISIÓN DIRECTA CON EL JEFE
+// COLISIÓN DIRECTA CON BOSS 1
 // ==================================================
 
 var boss = collision_circle(
@@ -89,6 +89,40 @@ if (boss != noone) {
 
     if (boss.hp > 0) {
         boss.recibir_dano(damage);
+    }
+
+    instance_create_depth(
+        x,
+        y,
+        depth - 1,
+        obj_melee_impact
+    );
+
+    instance_destroy();
+    exit;
+}
+
+
+// ==================================================
+// COLISIÓN DIRECTA CON BOSS 3
+// ==================================================
+
+var boss3 = collision_circle(
+    x,
+    y,
+    hit_radius,
+    obj_boss_3,
+    false,
+    true
+);
+
+if (boss3 != noone) {
+
+    if (
+        !boss3.is_dead
+        && boss3.hp > 0
+    ) {
+        boss3.recibir_dano(damage);
     }
 
     instance_create_depth(

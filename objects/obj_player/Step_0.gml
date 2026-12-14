@@ -1,13 +1,20 @@
 
 // ==================================================
+// STEP - OBJ_PLAYER
+// ==================================================
+
+
+// ==================================================
 // ACTUALIZAR TEMPORIZADORES
 // ==================================================
+
 player_update_timers();
 
 
 // ==================================================
 // ACTUALIZAR SUELO Y ESCUDO
 // ==================================================
+
 player_check_ground();
 player_update_shield();
 
@@ -42,14 +49,11 @@ else if (taking_damage || shield_locked || shield_active) {
 
     move = 0;
 
-    // Si recibe daño, cancelar el dash.
     if (taking_damage) {
         dash_active = false;
         dash_timer = 0;
     }
 
-    // Cancelar acciones durante daño o animaciones
-    // de activación, ruptura y desactivación.
     if (taking_damage || shield_locked) {
 
         attacking = false;
@@ -59,12 +63,8 @@ else if (taking_damage || shield_locked || shield_active) {
         attack_hitbox_active = false;
     }
 
-    // Mantener movimiento y gravedad.
     player_update_movement();
 
-    // IMPORTANTE:
-    // Comprobar los ataques enemigos mientras
-    // el escudo está activo para reducir su durabilidad.
     if (shield_active) {
         player_receive_damage();
     }
@@ -105,42 +105,59 @@ else if (!player_locked) {
         x -= bbox_left;
     }
 
-    // Cambiar de room al llegar al extremo derecho.
+
     // ==================================================
-// CAMBIAR DE ROOM AL LLEGAR AL EXTREMO DERECHO
-// ==================================================
+    // CAMBIAR DE ROOM AL LLEGAR AL EXTREMO DERECHO
+    // ==================================================
 
-if (bbox_right >= room_width - 10) {
+    if (bbox_right >= room_width - 10) {
 
-    // BLOQUEAR SALIDA DE RM_JEFE_2
-    // El jugador debe derrotar al jefe antes de continuar.
-    if (room == rm_jefe_2) {
+        // --------------------------------------------------
+        // BLOQUEAR SALIDA DE RM_JEFE_2
+        // --------------------------------------------------
 
-        var boss2 = instance_find(obj_boss_2, 0);
+        if (room == rm_jefe_2) {
 
-        // Si el jefe no existe o todavía no ha terminado su muerte,
-        // no permitir avanzar.
-        if (boss2 == noone || !boss2.is_dead) {
+            var boss2 = instance_find(obj_boss_2, 0);
+
+            if (boss2 == noone || !boss2.is_dead) {
+
+                x = room_width - 10 - (bbox_right - x);
+
+                exit;
+            }
+        }
+
+
+        // --------------------------------------------------
+        // BLOQUEAR SALIDA DE RM_JEFE_3
+        // ES LA ÚLTIMA HABITACIÓN
+        // --------------------------------------------------
+
+        if (room == rm_jefe_3) {
+
             x = room_width - 10 - (bbox_right - x);
+
             exit;
         }
-    }
 
-    if (room == rm_maizal) {
-        room_goto(rm_jefe_1);
-    }
-    else if (room == rm_jefe_1) {
-        room_goto(rm_jefe_2);
-    }
-    else if (room == rm_jefe_2) {
-        room_goto(rm_jefe_3);
-    }
-    else if (room == rm_jefe_3) {
-        room_goto(rm_jefe_4);
-    }
 
-    exit;
-}
+        // --------------------------------------------------
+        // TRANSICIONES DE LAS HABITACIONES ANTERIORES
+        // --------------------------------------------------
+
+        if (room == rm_maizal) {
+            room_goto(rm_jefe_1);
+        }
+        else if (room == rm_jefe_1) {
+            room_goto(rm_jefe_2);
+        }
+        else if (room == rm_jefe_2) {
+            room_goto(rm_jefe_3);
+        }
+
+        exit;
+    }
 }
 
 

@@ -1,8 +1,5 @@
 
-// ==================================================
-// CREATE - OBJ_BOSS_1
-// ==================================================
-
+/// CREATE - OBJ_BOSS_1
 
 // ==================================================
 // VIDA
@@ -15,7 +12,6 @@ hp = max_hp;
 is_dead = false;
 last_player_attack = -1;
 
-// IDENTIFICADOR ÚNICO DE CADA ATAQUE
 boss_attack_serial = 0;
 
 
@@ -62,9 +58,6 @@ image_speed = 1;
 // ==================================================
 
 boss_move_speed = 2;
-
-// 1 = derecha
-// -1 = izquierda
 boss_direction = 1;
 
 
@@ -105,7 +98,7 @@ pending_death = false;
 // ==================================================
 
 reward_dropped = false;
-reward_type = 1; // 1 = Dash
+reward_type = 1;
 
 
 // ==================================================
@@ -132,22 +125,56 @@ random_hitbox_stage = -1;
 
 
 // ==================================================
+// DIÁLOGO INICIAL DEL JEFE
+// ==================================================
+
+dialogue_active = false;
+dialogue_started = false;
+
+post_dialogue_pause = 0;
+
+dialogue_pages = [
+    "Quien osa profanar este lugar?",
+    "Has cometido un grave error al llegar hasta aqui...",
+    "Te aplastare sin piedad, como al insignificante insecto que eres!"
+];
+
+var intro_player = instance_find(obj_player, 0);
+
+if (intro_player != noone) {
+
+    if (!variable_instance_exists(intro_player, "boss1_intro_seen")) {
+        intro_player.boss1_intro_seen = false;
+    }
+
+    dialogue_active = !intro_player.boss1_intro_seen;
+}
+
+
+// ==================================================
+// CONFIGURACIÓN DE ESPERA INICIAL
+// ==================================================
+
+initial_idle = false;
+initial_idle_timer = 0;
+
+attack_counter = 0;
+attack_ready = false;
+
+
+// ==================================================
 // FUNCIÓN PARA RECIBIR DAÑO
 // ==================================================
 
 recibir_dano = function(_cantidad)
 {
-    if (is_dead || hp <= 0) {
+    if (is_dead || hp <= 0 || dialogue_active) {
         return;
     }
-	// El jefe no puede recibir daño durante su presentación.
-	if (dialogue_active) {
-		return;
-	}
+
     hp -= _cantidad;
     hp = max(0, hp);
 
-    // LA MUERTE TIENE PRIORIDAD
     if (hp <= 0) {
 
         pending_death = true;
@@ -164,7 +191,6 @@ recibir_dano = function(_cantidad)
         return;
     }
 
-    // RECIBIR DAÑO DURANTE ATTACK
     if (boss_state == BOSS_ATTACK) {
 
         attack_elapsed = 0;
@@ -173,12 +199,10 @@ recibir_dano = function(_cantidad)
         return;
     }
 
-    // NO REINICIAR HURT
     if (boss_state == BOSS_HURT) {
         return;
     }
 
-    // RECIBIR DAÑO DURANTE IDLE
     if (boss_state == BOSS_IDLE) {
 
         boss_state = BOSS_HURT;
@@ -188,36 +212,3 @@ recibir_dano = function(_cantidad)
         image_speed = 1;
     }
 };
-
- // ==================================================
-// DIÁLOGO INICIAL DEL JEFE
-// ==================================================
-
-var intro_player = instance_find(obj_player, 0);
-
-// Comprobar si el jugador ya vio la presentación.
-dialogue_active = true;
-
-if (intro_player != noone) {
-    dialogue_active = !intro_player.boss1_intro_seen;
-}
-
-dialogue_started = false;
-
-// Textos provisionales.
-// Agrega o elimina páginas dentro de este arreglo.
-dialogue_pages = [
-    "¿Quién se atreve a entrar en este lugar?",
-    "Has llegado demasiado lejos para alguien como tú.",
-    "¡Veamos si eres capaz de superar mi fuerza!"
-];
-
-// Pausa posterior a la presentación.
-post_dialogue_pause = 0;
-
-// El diálogo sustituye la espera inicial.
-initial_idle = false;
-initial_idle_timer = 0;
-
-attack_counter = 0;
-attack_ready = false;

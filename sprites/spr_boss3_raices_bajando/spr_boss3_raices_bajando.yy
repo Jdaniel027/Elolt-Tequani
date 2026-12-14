@@ -30,7 +30,7 @@
   ],
   "name":"spr_boss3_raices_bajando",
   "nineSlice":null,
-  "origin":0,
+  "origin":1,
   "parent":{
     "name":"AtaqueFase2",
     "path":"folders/Sprites/Bosses/Boss3/AtaqueFase2.yy",
@@ -103,7 +103,7 @@
     ],
     "visibleRange":null,
     "volume":1.0,
-    "xorigin":0,
+    "xorigin":32,
     "yorigin":0,
   },
   "swatchColours":null,

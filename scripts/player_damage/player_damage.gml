@@ -57,6 +57,28 @@ function player_receive_damage() {
 
 
     // ==========================================
+    // DETECTAR RAÍCES DEL BOSS 3
+    // ==========================================
+
+    if (touching_source == noone) {
+
+        var root = instance_place(
+            x,
+            y,
+            obj_boss3_raiz
+        );
+
+        if (
+            root != noone
+            && root.damage_enabled
+        ) {
+
+            touching_source = root;
+        }
+    }
+
+
+    // ==========================================
     // DETECTAR LENGUA DEL BOSS 3
     // ==========================================
 

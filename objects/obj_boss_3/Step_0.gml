@@ -1,8 +1,11 @@
-/// STEP - OBJ_BOSS_3
+
+// ==================================================
+// STEP - OBJ_BOSS_3
+// ==================================================
 
 
 // ==================================================
-// TIEMPO TRANSCURRIDO
+// VALIDACIONES Y TIEMPO
 // ==================================================
 
 var elapsed_seconds = delta_time / 1000000;
@@ -15,27 +18,153 @@ var frame_factor = elapsed_seconds * room_speed;
 
 
 // ==================================================
-// VALIDACIONES
+// TEMPORIZADORES INTERNOS
 // ==================================================
 
-if (is_dead) {
+if (!variable_instance_exists(id, "tongue_timer")) {
+    tongue_timer = tongue_interval;
+}
 
-    if (
-        !death_animation_finished
-        && image_index >= image_number - 1
-    ) {
+if (!variable_instance_exists(id, "tongue_cooldown_timer")) {
+    tongue_cooldown_timer = 0;
+}
 
-        image_index = image_number - 1;
-        image_speed = 0;
 
-        death_animation_finished = true;
+// ==================================================
+// CONTROL DE MUERTE
+// ==================================================
+
+if (is_dead || boss_state == BOSS3_DEATH) {
+
+    roots_enabled = false;
+
+    // Eliminar lengua activa.
+    if (instance_exists(tongue_instance_id)) {
+        instance_destroy(tongue_instance_id);
+        tongue_instance_id = noone;
+    }
+
+    // Destruir las manos.
+    if (instance_exists(left_hand_id)) {
+        instance_destroy(left_hand_id);
+        left_hand_id = noone;
+    }
+
+    if (instance_exists(right_hand_id)) {
+        instance_destroy(right_hand_id);
+        right_hand_id = noone;
+    }
+
+    // Esperar a que termine la animación de muerte.
+    if (!death_animation_finished) {
+
+        if (image_index >= image_number - 1) {
+
+            image_index = image_number - 1;
+            image_speed = 0;
+
+            death_animation_finished = true;
+
+            // REGRESAR AL MENÚ PRINCIPAL UNA SOLA VEZ.
+            if (!return_to_menu_started) {
+
+                return_to_menu_started = true;
+
+                room_goto(rm_menu);
+            }
+        }
     }
 
     exit;
 }
 
 
+// ==================================================
+// INICIAR DIÁLOGO
+// ==================================================
+
+if (dialogue_active && !dialogue_started) {
+
+    var intro_player = instance_find(obj_player, 0);
+
+    if (intro_player != noone) {
+
+        // Bloquear al jugador durante el diálogo.
+        intro_player.player_locked = true;
+        intro_player.ability_message_open = true;
+
+        // Crear el mensaje compartido.
+        var message = instance_create_depth(
+            0,
+            0,
+            -100000,
+            obj_ability_message
+        );
+
+        message.player_owner = intro_player;
+
+        // Configurar las cuatro páginas de Boss3.
+        message.configure_boss_dialogue(
+            dialogue_pages,
+            id
+        );
+
+        dialogue_started = true;
+    }
+    else {
+
+        // Si no existe jugador, no dejar al jefe bloqueado.
+        dialogue_active = false;
+        dialogue_started = true;
+    }
+
+    exit;
+}
+
+
+// ==================================================
+// ESPERAR A QUE TERMINE EL DIÁLOGO
+// ==================================================
+
 if (dialogue_active) {
+    exit;
+}
+
+
+// ==================================================
+// REGISTRAR QUE EL JUGADOR YA VIO EL DIÁLOGO
+// ==================================================
+
+if (
+    dialogue_started
+    && !dialogue_active
+    && !dialogue_seen_registered
+) {
+
+    var intro_player = instance_find(obj_player, 0);
+
+    if (intro_player != noone) {
+        intro_player.boss3_intro_seen = true;
+    }
+
+    dialogue_seen_registered = true;
+
+    post_dialogue_pause = 0.5;
+}
+
+
+// ==================================================
+// PAUSA DESPUÉS DEL DIÁLOGO
+// ==================================================
+
+if (post_dialogue_pause > 0) {
+
+    post_dialogue_pause -= elapsed_seconds;
+
+    if (post_dialogue_pause < 0) {
+        post_dialogue_pause = 0;
+    }
+
     exit;
 }
 
@@ -58,214 +187,283 @@ else {
 
 
 // ==================================================
-// MOVIMIENTO HORIZONTAL
+// MOVIMIENTO HORIZONTAL DEL JEFE
 // ==================================================
 
-x += move_direction * move_speed * frame_factor;
+var movement_amount = move_speed * frame_factor;
+
+x += movement_amount * move_direction;
 
 
-if (x <= move_left_limit) {
+// ----------------------------------------------
+// LÍMITE DERECHO
+// ----------------------------------------------
 
-    x = move_left_limit;
-    move_direction = 1;
-}
+if (bbox_right >= move_right_limit) {
 
-else if (x >= move_right_limit) {
+    x -= bbox_right - move_right_limit;
 
-    x = move_right_limit;
     move_direction = -1;
 }
 
 
+// ----------------------------------------------
+// LÍMITE IZQUIERDO
+// ----------------------------------------------
+
+if (bbox_left <= move_left_limit) {
+
+    x += move_left_limit - bbox_left;
+
+    move_direction = 1;
+}
+
+
 // ==================================================
-// CICLO DE MODOS DE LAS RAÍCES
+// ACTUALIZAR MANOS
 // ==================================================
 
-// Este temporizador solo funciona después de desbloquear
-// la fase 2. No depende del ataque de lengua.
+if (
+    hands_created
+    && instance_exists(left_hand_id)
+    && instance_exists(right_hand_id)
+) {
 
-if (roots_enabled) {
+    boss3_update_hand_pair(frame_factor);
+}
 
-    root_mode_timer -= elapsed_seconds;
 
-    if (root_mode_timer <= 0) {
+// ==================================================
+// CAMBIO A FASE 2
+// ==================================================
 
-        if (root_mode == 0) {
-            root_mode = 1;
-        }
-        else {
-            root_mode = 0;
-        }
+if (
+    phase == 1
+    && phase2_pending
+    && boss_state != BOSS3_PHASE2_TRANSITION
+) {
 
-        root_mode_serial++;
+    phase2_pending = false;
 
-        root_mode_timer = root_mode_interval;
+    // Eliminar lengua anterior.
+    if (instance_exists(tongue_instance_id)) {
+
+        instance_destroy(tongue_instance_id);
+        tongue_instance_id = noone;
+    }
+
+    boss3_start_phase2();
+
+    exit;
+}
+
+
+// ==================================================
+// ESTADO: INICIO
+// ==================================================
+
+if (boss_state == BOSS3_STARTUP) {
+
+    startup_timer -= elapsed_seconds;
+
+    if (startup_timer <= 0) {
+
+        startup_timer = 0;
+
+        boss3_set_animation(
+            phase == 2 ? phase2_idle_sprite : phase1_idle_sprite,
+            idle_animation_speed
+        );
+
+        boss_state = BOSS3_MODE_TRANSITION;
+    }
+
+    exit;
+}
+
+
+// ==================================================
+// ESTADO: TRANSICIÓN DE MODO FASE 1
+// ==================================================
+
+if (boss_state == BOSS3_MODE_TRANSITION) {
+
+    if (image_index >= image_number - 1) {
+
+        boss3_set_animation(
+            phase1_idle_sprite,
+            idle_animation_speed
+        );
+
+        boss_state = BOSS3_ATTACK_IDLE;
+
+        tongue_timer = tongue_interval;
+        tongue_cooldown_timer = 0;
+    }
+
+    exit;
+}
+
+
+// ==================================================
+// ESTADO: TRANSICIÓN A FASE 2
+// ==================================================
+
+if (boss_state == BOSS3_PHASE2_TRANSITION) {
+
+    if (image_index >= image_number - 1) {
+
+        phase = 2;
+
+        roots_enabled = false;
+
+        boss3_set_animation(
+            phase2_idle_sprite,
+            idle_animation_speed
+        );
+
+
+        // --------------------------------------------------
+        // [B3-PHASE2-POS-01] TOMAR LA POSICIÓN ACTUAL DEL JEFE
+        // --------------------------------------------------
+
+        root_group_center_x = clamp(
+            x,
+            root_sweep_min_x,
+            root_sweep_max_x
+        );
+
+        root_horizontal_direction = 1;
+        root_horizontal_reforming = false;
+
+
+        // --------------------------------------------------
+        // CREAR MANOS Y RAÍCES UNA SOLA VEZ
+        // --------------------------------------------------
+
+        boss3_create_hands_and_roots();
+
+        boss_state = BOSS3_ROOTS_APPEARING;
+    }
+
+    exit;
+}
+
+
+// ==================================================
+// ESTADO: APARICIÓN DE RAÍCES
+// ==================================================
+
+if (boss_state == BOSS3_ROOTS_APPEARING) {
+
+    var left_finished = false;
+    var right_finished = false;
+
+    if (
+        instance_exists(left_root_id)
+        && left_root_id.appearance_finished
+    ) {
+        left_finished = true;
+    }
+
+    if (
+        instance_exists(right_root_id)
+        && right_root_id.appearance_finished
+    ) {
+        right_finished = true;
+    }
+
+
+    // Ambas raíces deben terminar de aparecer.
+    if (left_finished && right_finished) {
+
+        roots_enabled = true;
+
+        root_mode = 0;
+        root_horizontal_reforming = false;
+
+        boss_state = BOSS3_ATTACK_IDLE;
+
+        boss3_set_animation(
+            phase2_idle_sprite,
+            idle_animation_speed
+        );
+
+        tongue_timer = tongue_interval;
+        tongue_cooldown_timer = 0;
+    }
+
+    exit;
+}
+
+
+// ==================================================
+// ATAQUE ÚNICO DE RAÍCES
+// ==================================================
+
+if (phase == 2 && roots_enabled) {
+
+    root_mode = 0;
+
+    root_horizontal_reforming = false;
+}
+
+
+// ==================================================
+// TEMPORIZADOR DE LENGUA
+// ==================================================
+
+if (tongue_cooldown_timer > 0) {
+
+    tongue_cooldown_timer -= elapsed_seconds;
+
+    if (tongue_cooldown_timer < 0) {
+        tongue_cooldown_timer = 0;
     }
 }
 
 
 // ==================================================
-// ESTADOS DEL JEFE
+// ESTADO: ATAQUE DE LENGUA
 // ==================================================
 
-switch (boss_state) {
+if (boss_state == BOSS3_TONGUE_ATTACK) {
+
+    if (image_index >= image_number - 1) {
+
+        boss3_set_animation(
+            phase == 2 ? phase2_idle_sprite : phase1_idle_sprite,
+            idle_animation_speed
+        );
+
+        boss_state = BOSS3_ATTACK_IDLE;
+
+        tongue_cooldown_timer = tongue_cooldown;
+        tongue_timer = tongue_interval;
+    }
+
+    exit;
+}
 
 
-    // ==============================================
-    // INICIO
-    // ==============================================
+// ==================================================
+// ESTADO: IDLE DE COMBATE
+// ==================================================
 
-    case BOSS3_STARTUP:
+if (boss_state == BOSS3_ATTACK_IDLE) {
 
-        startup_timer -= elapsed_seconds;
+    if (tongue_cooldown_timer > 0) {
+        exit;
+    }
 
-        if (startup_timer <= 0) {
+    tongue_timer -= elapsed_seconds;
 
-            boss_state = BOSS3_MODE_TRANSITION;
+    if (tongue_timer <= 0) {
 
-            boss3_set_animation(
-                phase1_mode_sprite,
-                mode_animation_speed
-            );
-        }
+        tongue_timer = 0;
 
-    break;
+        boss3_start_tongue_attack();
+    }
 
-
-    // ==============================================
-    // TRANSICIÓN AL MODO DE ATAQUE DE LENGUA
-    // ==============================================
-
-    case BOSS3_MODE_TRANSITION:
-
-        if (image_index >= image_number - 1) {
-
-            boss3_set_animation(
-                phase1_idle_sprite,
-                idle_animation_speed
-            );
-
-            boss_state = BOSS3_ATTACK_IDLE;
-
-            tongue_cooldown = tongue_interval;
-        }
-
-    break;
-
-
-    // ==============================================
-    // ESPERA ENTRE ATAQUES DE LENGUA
-    // ==============================================
-
-    case BOSS3_ATTACK_IDLE:
-
-
-        // Si alcanzó el 75 %, iniciar fase 2.
-        if (phase2_pending && phase == 1) {
-
-            boss3_start_phase2();
-        }
-
-        else {
-
-            tongue_cooldown -= elapsed_seconds;
-
-            if (tongue_cooldown <= 0) {
-
-                tongue_cooldown = 0;
-
-                boss3_start_tongue_attack();
-            }
-        }
-
-    break;
-
-
-    // ==============================================
-    // ATAQUE DE LENGUA
-    // ==============================================
-
-    case BOSS3_TONGUE_ATTACK:
-
-        if (image_index >= image_number - 1) {
-
-            // No interrumpir el ataque actual:
-            // terminarlo antes de cambiar de fase.
-
-            if (phase2_pending && phase == 1) {
-
-                boss3_start_phase2();
-            }
-
-            else {
-
-                if (phase == 1) {
-
-                    boss3_set_animation(
-                        phase1_idle_sprite,
-                        idle_animation_speed
-                    );
-                }
-                else {
-
-                    boss3_set_animation(
-                        phase2_idle_sprite,
-                        idle_animation_speed
-                    );
-                }
-
-                boss_state = BOSS3_ATTACK_IDLE;
-
-                tongue_cooldown = tongue_interval;
-            }
-        }
-
-    break;
-
-
-    // ==============================================
-    // TRANSICIÓN A FASE 2
-    // ==============================================
-
-    case BOSS3_PHASE2_TRANSITION:
-
-        if (image_index >= image_number - 1) {
-
-            // Conservar vida y velocidad.
-            // Solo cambiar la fase y habilitar las raíces.
-
-            phase = 2;
-            phase2_pending = false;
-
-            roots_enabled = true;
-
-            // El primer modo será delimitación horizontal.
-            root_mode = 0;
-
-            root_mode_timer = root_mode_interval;
-            root_mode_serial++;
-
-            boss3_set_animation(
-                phase2_idle_sprite,
-                idle_animation_speed
-            );
-
-            boss_state = BOSS3_ATTACK_IDLE;
-
-            // El jefe continúa atacando con la lengua.
-            tongue_cooldown = max(tongue_cooldown, 1.0);
-        }
-
-    break;
-
-
-    // ==============================================
-    // MUERTE
-    // ==============================================
-
-    case BOSS3_DEATH:
-
-        // La muerte se controla en la validación inicial.
-
-    break;
+    exit;
 }

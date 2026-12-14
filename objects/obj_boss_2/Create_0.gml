@@ -1,5 +1,8 @@
 
-/// CREATE - OBJ_BOSS_2
+// ==================================================
+// CREATE - OBJ_BOSS_2
+// ==================================================
+
 
 // ==================================================
 // VIDA
@@ -70,7 +73,7 @@ boss_movement_enabled = true;
 // ==================================================
 
 attack_counter = 0;
-attack_counter_max = 5;
+attack_counter_max = 4;
 
 attack_ready = false;
 
@@ -121,7 +124,6 @@ scenario_scale_y = 2.5;
 depth = 600;
 
 
-
 // ==================================================
 // BEBÉ
 // ==================================================
@@ -142,19 +144,21 @@ if (baby_id != noone) {
     baby_id.boss_id = id;
 }
 
+
+// ==================================================
 // CONTROL DE ANIMACIÓN DE MUERTE
+// ==================================================
+
 death_animation_started = false;
 
+
+// ==================================================
 // POSICIÓN FINAL DEL BEBÉ
-baby_death_offset_y = 100;
-baby_death_return_speed = 4;
-
-// ==================================================
-// POSICIÓN DEL BEBÉ AL MORIR EL DIOS
 // ==================================================
 
 baby_death_offset_y = 100;
 baby_death_return_speed = 4;
+
 
 // ==================================================
 // DIÁLOGO INICIAL
@@ -166,7 +170,10 @@ dialogue_started = false;
 post_dialogue_pause = 0.5;
 
 dialogue_pages = [
-    "..."
+    "Detente! Has llegado demasiado lejos!",
+    "Puedes luchar cuanto quieras... pero jamas lograras acabar con mi pequeno.",
+    "Su existencia trasciende la muerte misma...",
+    "No tendras ni la oportunidad de acercarte a mi!"
 ];
 
 var intro_player = instance_find(obj_player, 0);
@@ -195,9 +202,6 @@ else {
 
 recibir_dano = function(_cantidad) {
 
-    // No recibir daño durante el diálogo,
-    // después de morir o con la vida agotada.
-
     if (is_dead || hp <= 0 || dialogue_active) {
         return;
     }
@@ -224,7 +228,7 @@ recibir_dano = function(_cantidad) {
             image_speed = 1;
 
             attack_in_progress = false;
-			last_player_attack = -1;
+            last_player_attack = -1;
             attack_preparation_timer = 0;
             attack_ready = false;
         }

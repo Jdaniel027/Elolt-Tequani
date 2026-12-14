@@ -89,6 +89,8 @@
     {"id":{"name":"obj_boss_healthbar","path":"objects/obj_boss_healthbar/obj_boss_healthbar.yy",},},
     {"id":{"name":"obj_boss_hitbox","path":"objects/obj_boss_hitbox/obj_boss_hitbox.yy",},},
     {"id":{"name":"obj_boss_reward","path":"objects/obj_boss_reward/obj_boss_reward.yy",},},
+    {"id":{"name":"obj_boss3_mano","path":"objects/obj_boss3_mano/obj_boss3_mano.yy",},},
+    {"id":{"name":"obj_boss3_raiz","path":"objects/obj_boss3_raiz/obj_boss3_raiz.yy",},},
     {"id":{"name":"obj_boss3_tongue","path":"objects/obj_boss3_tongue/obj_boss3_tongue.yy",},},
     {"id":{"name":"obj_coin","path":"objects/obj_coin/obj_coin.yy",},},
     {"id":{"name":"obj_corn_grenade","path":"objects/obj_corn_grenade/obj_corn_grenade.yy",},},
