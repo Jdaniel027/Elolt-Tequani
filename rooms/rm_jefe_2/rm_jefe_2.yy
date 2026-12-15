@@ -1,7 +1,7 @@
 {
   "$GMRoom":"v1",
   "%Name":"rm_jefe_2",
-  "creationCodeFile":"",
+  "creationCodeFile":"rooms/rm_jefe_2/RoomCreationCode.gml",
   "inheritCode":false,
   "inheritCreationOrder":false,
   "inheritLayers":false,

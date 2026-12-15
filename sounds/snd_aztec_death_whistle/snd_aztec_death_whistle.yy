@@ -1,0 +1,26 @@
+{
+  "$GMSound":"v2",
+  "%Name":"snd_aztec_death_whistle",
+  "audioGroupId":{
+    "name":"audiogroup_default",
+    "path":"audiogroups/audiogroup_default",
+  },
+  "bitDepth":1,
+  "channelFormat":0,
+  "compression":0,
+  "compressionQuality":4,
+  "conversionMode":0,
+  "duration":199.11642,
+  "exportDir":"",
+  "name":"snd_aztec_death_whistle",
+  "parent":{
+    "name":"Musica",
+    "path":"folders/Sounds/Musica.yy",
+  },
+  "preload":false,
+  "resourceType":"GMSound",
+  "resourceVersion":"2.0",
+  "sampleRate":44100,
+  "soundFile":"snd_aztec_death_whistle.wav",
+  "volume":1.0,
+}

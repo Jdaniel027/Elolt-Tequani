@@ -16,6 +16,8 @@ function player_spawn_projectiles() {
 
         fireball.move_direction = facing;
         fireball_spawned = true;
+		// Sonido de lanzamiento
+		audio_play_sound(snd_proyectil, 1, false);
     }
 
     // Granada en el frame 4

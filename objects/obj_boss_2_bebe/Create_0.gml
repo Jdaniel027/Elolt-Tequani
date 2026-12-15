@@ -97,6 +97,7 @@ dash_target_y = 0;
 dash_start_x = 0;
 dash_start_y = 0;
 
+dash_sound_played = false;
 
 // ==================================================
 // ATAQUE DE PERSECUCIÓN
@@ -109,6 +110,7 @@ follow_initial_speed = 1.5;
 follow_max_speed = 7;
 follow_acceleration = 0.08;
 
+follow_sound_played = false;
 // Menor valor = giro más lento.
 follow_turn_strength = 0.10;
 

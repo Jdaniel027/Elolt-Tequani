@@ -54,7 +54,37 @@ else if (message_mode == 1) {
             / dialogue_typing_interval
         )
     );
+// ==========================================
+// ESCRITURA PROGRESIVA
+// ==========================================
 
+var previous_characters = dialogue_visible_characters;
+
+dialogue_typing_timer += delta_time / 1000000;
+
+dialogue_visible_characters = min(
+    string_length(message_text),
+    floor(
+        dialogue_typing_timer
+        / dialogue_typing_interval
+    )
+);
+
+// ==========================================
+// SONIDO DE ESCRITURA
+// ==========================================
+
+if (dialogue_visible_characters > previous_characters) {
+
+    dialogue_sound_timer -= delta_time / 1000000;
+
+    if (dialogue_sound_timer <= 0) {
+
+        audio_play_sound(snd_dialog, 1, false);
+
+        dialogue_sound_timer = dialogue_sound_interval;
+    }
+}
 
     // DETECTAR CONTINUAR
 
@@ -90,6 +120,8 @@ else if (message_mode == 1) {
 
                 dialogue_visible_characters = 0;
                 dialogue_typing_timer = 0;
+				dialogue_sound_timer = 0;
+				dialogue_last_sound_character = 0;
             }
 
             // TERMINAR DIÁLOGO

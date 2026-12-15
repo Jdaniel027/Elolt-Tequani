@@ -182,7 +182,7 @@ recibir_dano = function(_cantidad)
         if (boss_state != BOSS_ATTACK) {
 
             boss_state = BOSS_DEATH;
-
+			audio_play_sound(snd_muerte_boss, 1, false);
             sprite_index = sprite_death;
             image_index = 0;
             image_speed = 1;

@@ -514,7 +514,11 @@ if (
 else if (baby_state == BABY_DASH) {
 
     if (attack_enabled) {
-
+		 // SONIDO DEL ATAQUE
+        if (!dash_sound_played) {
+            audio_play_sound(snd_explosion, 1, false);
+            dash_sound_played = true;
+        }
         dash_timer += elapsed_seconds;
 
         var dash_direction = point_direction(
@@ -533,7 +537,7 @@ else if (baby_state == BABY_DASH) {
         if (dash_timer >= dash_duration) {
 
             baby_state = BABY_BRAKE;
-
+			dash_sound_played = false;
             brake_timer = 0;
 
             velocity_x = lengthdir_x(
@@ -557,7 +561,11 @@ else if (baby_state == BABY_DASH) {
 else if (baby_state == BABY_FOLLOW) {
 
     if (attack_enabled) {
-
+		// SONIDO DE PERSECUCIÓN (UNA SOLA VEZ)
+        if (!follow_sound_played) {
+            audio_play_sound(snd_damage, 1, false);
+            follow_sound_played = true;
+        }
         follow_timer += elapsed_seconds;
 
         var target_player = instance_find(obj_player, 0);
@@ -629,7 +637,7 @@ else if (baby_state == BABY_FOLLOW) {
         if (follow_timer >= follow_duration) {
 
             baby_state = BABY_BRAKE;
-
+			 follow_sound_played = false;
             brake_timer = 0;
         }
     }

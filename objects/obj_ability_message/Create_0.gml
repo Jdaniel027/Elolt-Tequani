@@ -39,6 +39,18 @@ message_key = "";
 message_open_timer = 0;
 message_close_delay = 0.2;
 
+// ==================================================
+// SONIDOS DE DIÁLOGO
+// ==================================================
+
+dialogue_sound_timer = 0;
+
+// Intervalo entre sonidos de escritura.
+dialogue_sound_interval = 0.045;
+
+// Control del último carácter con sonido.
+dialogue_last_sound_character = 0;
+
 
 // ==================================================
 // CONTROL DEL DIÁLOGO

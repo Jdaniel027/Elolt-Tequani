@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"change_music",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"change_music",
+  "parent":{
+    "name":"Music",
+    "path":"folders/Scripts/Music.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

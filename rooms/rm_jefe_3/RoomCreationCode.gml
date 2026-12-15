@@ -1,0 +1,1 @@
+change_music(snd_obsidian_trance);

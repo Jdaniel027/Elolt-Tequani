@@ -195,6 +195,7 @@ if (player != noone) {
 
             message.player_owner = player;
             message.configure_message(reward_type);
+			audio_play_sound(snd_ventana, 1, false);
 
             show_debug_message(
                 "ORBE: mensaje configurado correctamente"

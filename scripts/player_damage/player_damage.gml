@@ -230,7 +230,9 @@ function player_receive_damage() {
 
     invincibility_timer = invincibility_duration;
     damage_freeze_timer = damage_freeze_duration;
-
+	
+	// SONIDO DE DAÑO DEL JUGADOR
+	audio_play_sound(snd_damage, 1, false);
 
     // ==========================================
     // CANCELAR ACCIONES

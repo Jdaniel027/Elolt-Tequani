@@ -209,6 +209,20 @@ if (boss_state == BOSS_IDLE) {
         sprite_index = sprite_attacks[current_attack];
         image_index = 0;
         image_speed = 1;
+		switch (current_attack) 
+		{
+			case 0:
+		        audio_play_sound(snd_aplastar, 1, false);
+		    break;
+
+		    case 1:
+		        audio_play_sound(snd_aplastar, 1, false);
+		    break;
+			case 3: 
+				audio_play_sound(snd_fuego, 1, false);
+				
+		}
+		
     }
 }
 
@@ -235,7 +249,7 @@ else if (boss_state == BOSS_ATTACK) {
         if (pending_death || hp <= 0) {
 
             boss_state = BOSS_DEATH;
-
+		audio_play_sound(snd_muerte_boss, 1, false);
             sprite_index = sprite_death;
             image_index = 0;
             image_speed = 1;
@@ -279,10 +293,11 @@ else if (boss_state == BOSS_HURT) {
     if (hp <= 0 || pending_death) {
 
         boss_state = BOSS_DEATH;
-
+		
         sprite_index = sprite_death;
         image_index = 0;
         image_speed = 1;
+		
     }
 
     else if (image_index >= image_number - 1) {
@@ -320,7 +335,7 @@ else if (boss_state == BOSS_DEATH) {
             );
 
             reward.reward_type = reward_type;
-
+			audio_play_sound(snd_item, 1, false);
             reward_dropped = true;
         }
     }

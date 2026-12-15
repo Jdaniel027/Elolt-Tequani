@@ -7,18 +7,22 @@ function player_update_shield() {
     var shield_was_active = shield_active;
 
 
+
     // ==========================================
     // ESCUDO ROTO
     // ==========================================
 
     if (shield_broken) {
-
         shield_active = false;
-
+		if (!shield_was_broken) // Variable que guarda estado
+		{
+			audio_play_sound(snd_escudo_rompiendose, 1, false);
+		}
+		shield_was_broken = shield_broken;
         shield_break_timer -= 1;
 
         if (shield_break_timer <= 0) {
-
+			shield_was_broken = false; // Reiniciar detección
             shield_broken = false;
 
             shield_durability = 25;
@@ -51,6 +55,8 @@ function player_update_shield() {
         if (shield_active && !shield_was_active) {
 
             shield_anim_state = 1;
+			// Sonido de escudo
+				audio_play_sound(snd_escudo, 1, false);
         }
 
 

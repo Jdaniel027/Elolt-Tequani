@@ -37,6 +37,7 @@ if (!variable_instance_exists(id, "tongue_cooldown_timer")) {
 if (is_dead || boss_state == BOSS3_DEATH) {
 
     roots_enabled = false;
+	
 
     // Eliminar lengua activa.
     if (instance_exists(tongue_instance_id)) {
@@ -57,20 +58,21 @@ if (is_dead || boss_state == BOSS3_DEATH) {
 
     // Esperar a que termine la animación de muerte.
     if (!death_animation_finished) {
-
+		
         if (image_index >= image_number - 1) {
-
+			audio_play_sound(snd_muerte_boss, 1, false);
             image_index = image_number - 1;
             image_speed = 0;
+			
 
             death_animation_finished = true;
-
+			
             // REGRESAR AL MENÚ PRINCIPAL UNA SOLA VEZ.
             if (!return_to_menu_started) {
 
                 return_to_menu_started = true;
 
-                room_goto(rm_menu);
+                room_goto(rm_final_cinematic);
             }
         }
     }
@@ -388,7 +390,7 @@ if (boss_state == BOSS3_ROOTS_APPEARING) {
             phase2_idle_sprite,
             idle_animation_speed
         );
-
+		audio_play_sound(snd_raices, 1, false);
         tongue_timer = tongue_interval;
         tongue_cooldown_timer = 0;
     }
@@ -463,6 +465,7 @@ if (boss_state == BOSS3_ATTACK_IDLE) {
         tongue_timer = 0;
 
         boss3_start_tongue_attack();
+		audio_play_sound(snd_lengua, 1, false);
     }
 
     exit;

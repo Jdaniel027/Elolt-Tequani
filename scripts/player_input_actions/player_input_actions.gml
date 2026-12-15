@@ -50,6 +50,8 @@ function player_start_actions() {
     ) {
         attacking = true;
         attack_sequence += 1;
+		audio_play_sound(snd_ataque, 1, false);
+    
 
         if (keyboard_check(ord("W"))) {
             attack_direction = 0;
@@ -151,7 +153,7 @@ function player_start_actions() {
         fire_trail.image_speed = 0.6;
 
         vertical_speed = 0;
-
+		audio_play_sound(snd_dash, 1, false);
         if (!on_ground) {
             air_dash_available = false;
         }

@@ -491,7 +491,7 @@ if (boss_state == BOSS_DEATH) {
     // ----------------------------------------------
 
     if (!death_animation_started) {
-
+		audio_play_sound(snd_muerte_boss, 1, false);
         death_animation_started = true;
 
         sprite_index = sprite_death;
@@ -547,7 +547,6 @@ if (boss_state == BOSS_DEATH) {
 
         image_index = image_number - 1;
         image_speed = 0;
-
         is_dead = true;
 
 
@@ -565,7 +564,7 @@ if (boss_state == BOSS_DEATH) {
             if (reward != noone) {
                 reward.reward_type = reward_type;
             }
-
+			audio_play_sound(snd_item, 1, false);
             reward_dropped = true;
         }
     }

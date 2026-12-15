@@ -1,0 +1,1 @@
+change_music(snd_aztec_death_whistle);

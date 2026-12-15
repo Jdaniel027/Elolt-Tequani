@@ -1,0 +1,1 @@
+change_music(snd_valley_of_rain);
